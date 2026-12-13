@@ -1,0 +1,38 @@
+name: Neovim configuration
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v0.12.0, stable, nightly]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download official Neovim release
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/neovim/neovim/releases/download/$VERSION/nvim-linux-x86_64.tar.gz" \
+            -o "$RUNNER_TEMP/nvim.tar.gz"
+          tar xzf "$RUNNER_TEMP/nvim.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Offline checks
+        run: |
+          nvim --version
+          shellcheck install.sh scripts/*.sh
+          ./scripts/smoke-test.sh
+          ./scripts/test-install.sh
+      - name: Restore lock and check full and server profiles
+        run: ./scripts/integration.sh
