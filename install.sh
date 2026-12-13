@@ -1,114 +1,78 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-set -e
+NVIM_CONFIG_REPO="${NVIM_CONFIG_REPO:-https://github.com/weynechen/nvim.git}"
+NVIM_CONFIG_DIR="${NVIM_CONFIG_DIR:-$HOME/.config/nvim}"
+MIN_NVIM_MINOR=12
 
-# colors
-red='\033[0;31m'
-green='\033[0;32m'
-yellow='\033[0;33m'
-nc='\033[0m'
+red='\033[0;31m'; green='\033[0;32m'; yellow='\033[0;33m'; nc='\033[0m'
+info() { printf '%b[*]%b %s\n' "$green" "$nc" "$*"; }
+warn() { printf '%b[!]%b %s\n' "$yellow" "$nc" "$*"; }
+error() { printf '%b[x]%b %s\n' "$red" "$nc" "$*" >&2; exit 1; }
 
-info() { echo -e "${green}[*]${nc} $1"; }
-warn() { echo -e "${yellow}[!]${nc} $1"; }
-error() { echo -e "${red}[x]${nc} $1"; exit 1; }
+usage() {
+  cat <<'EOF'
+Usage: ./install.sh [--with-deps]
+Installs this configuration into ~/.config/nvim (or NVIM_CONFIG_DIR).
+Existing non-git configurations are moved to a timestamped backup.
+Set NVIM_CONFIG_REPO to use a mirror or fork.
+EOF
+}
 
-# check neovim version
 check_nvim() {
-  if ! command -v nvim &> /dev/null; then
-    error "neovim not found. install neovim 0.11+ first."
-  fi
-
-  version=$(nvim --version | head -n1 | grep -oP '\d+\.\d+')
-  major=$(echo "$version" | cut -d. -f1)
-  minor=$(echo "$version" | cut -d. -f2)
-
-  if [ "$major" -lt 1 ] && [ "$minor" -lt 11 ]; then
-    error "neovim 0.11+ required, found $version"
-  fi
-
-  info "neovim $version found"
+  command -v nvim >/dev/null 2>&1 || error "Neovim not found. Install Neovim 0.12+ first."
+  local version minor
+  version="$(nvim --version | sed -n '1s/^NVIM v//p')"
+  minor="$(printf '%s' "$version" | cut -d. -f2)"
+  [[ "$minor" =~ ^[0-9]+$ ]] || error "Cannot determine Neovim version: $version"
+  (( minor >= MIN_NVIM_MINOR )) || error "Neovim 0.12+ required, found $version"
+  info "Neovim $version found"
 }
 
-# backup existing config
 backup_config() {
-  if [ -d ~/.config/nvim ]; then
-    if [ -d ~/.config/nvim/.git ]; then
-      warn "existing nvim config is a git repo, skipping backup"
-      return 1
-    fi
-    backup_dir=~/.config/nvim.backup.$(date +%s)
-    warn "backing up existing config to $backup_dir"
-    mv ~/.config/nvim "$backup_dir"
+  [[ -e "$NVIM_CONFIG_DIR" ]] || return 0
+  if [[ -d "$NVIM_CONFIG_DIR/.git" ]]; then
+    warn "existing Neovim config is a git repository; leaving it untouched"
+    return 1
   fi
-  return 0
+  local backup_dir="${NVIM_CONFIG_DIR}.backup.$(date +%Y%m%d-%H%M%S)"
+  warn "backing up existing config to $backup_dir"
+  mv -- "$NVIM_CONFIG_DIR" "$backup_dir"
 }
 
-# clone config
 clone_config() {
-  info "cloning config..."
-  git clone git@github.com:vmfunc/nvim.git ~/.config/nvim
+  mkdir -p "$(dirname "$NVIM_CONFIG_DIR")"
+  info "cloning $NVIM_CONFIG_REPO -> $NVIM_CONFIG_DIR"
+  git clone --filter=blob:none "$NVIM_CONFIG_REPO" "$NVIM_CONFIG_DIR"
 }
 
-# install dependencies (arch)
-install_deps_arch() {
-  info "installing dependencies (arch)..."
-  sudo pacman -S --needed --noconfirm ripgrep fd lazygit
-}
-
-# install dependencies (debian/ubuntu)
-install_deps_debian() {
-  info "installing dependencies (debian/ubuntu)..."
-  sudo apt update
-  sudo apt install -y ripgrep fd-find
-
-  # lazygit from github
-  if ! command -v lazygit &> /dev/null; then
-    warn "lazygit not in apt, install manually from https://github.com/jesseduffield/lazygit"
-  fi
-}
-
-# install dependencies (macos)
-install_deps_macos() {
-  info "installing dependencies (macos)..."
-  brew install ripgrep fd lazygit
-}
-
-# detect os and install deps
 install_deps() {
-  if [ -f /etc/arch-release ]; then
-    install_deps_arch
-  elif [ -f /etc/debian_version ]; then
-    install_deps_debian
-  elif [[ "$OSTYPE" == "darwin"* ]]; then
-    install_deps_macos
+  if [[ -f /etc/arch-release ]]; then
+    sudo pacman -S --needed --noconfirm ripgrep fd lazygit
+  elif [[ -f /etc/debian_version ]]; then
+    sudo apt update
+    sudo apt install -y ripgrep fd-find
+    command -v lazygit >/dev/null 2>&1 || warn "install lazygit separately if needed"
+  elif [[ "${OSTYPE:-}" == darwin* ]]; then
+    brew install ripgrep fd lazygit
   else
-    warn "unknown os, install ripgrep, fd, lazygit manually"
+    warn "unknown OS; install ripgrep, fd and lazygit manually"
   fi
 }
 
 main() {
-  echo ""
-  echo "  nvim config installer"
-  echo "  ====================="
-  echo ""
-
+  local with_deps=0
+  case "${1:-}" in
+    "") ;;
+    --with-deps) with_deps=1 ;;
+    -h|--help) usage; return 0 ;;
+    *) usage >&2; return 2 ;;
+  esac
+  printf '\n  Neovim LazyVim installer\n  ========================\n\n'
   check_nvim
-
-  if backup_config; then
-    clone_config
-  else
-    info "using existing config directory"
-  fi
-
-  read -p "install dependencies? (ripgrep, fd, lazygit) [y/N] " -n 1 -r
-  echo
-  if [[ $REPLY =~ ^[Yy]$ ]]; then
-    install_deps
-  fi
-
-  echo ""
-  info "done! run 'nvim' to start. plugins will install automatically."
-  echo ""
+  if backup_config; then clone_config; else info "using existing config directory"; fi
+  (( with_deps )) && install_deps
+  printf '\n'
+  info "done; run nvim to bootstrap LazyVim and plugins"
 }
-
-main
+main "$@"
