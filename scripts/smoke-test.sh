@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Syntax/load smoke test. Does not install plugins or modify user data.
+# Parse the entrypoint without bootstrapping lazy.nvim or changing user data.
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
@@ -11,7 +11,7 @@ command -v nvim >/dev/null 2>&1 || {
 }
 
 nvim --headless -u NONE \
-  -c "luafile init.lua" \
-  -c "qa!"
+  -c 'lua assert(loadfile("init.lua"))' \
+  -c 'qa!'
 
-echo "Neovim configuration entrypoint loaded successfully."
+echo "Neovim configuration entrypoint syntax is valid."
