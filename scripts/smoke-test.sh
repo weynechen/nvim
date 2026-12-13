@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo_root"
-command -v nvim >/dev/null 2>&1 || { echo "nvim not found" >&2; exit 1; }
-nvim --headless -u NONE -c 'lua assert(loadfile("init.lua"))' -c 'qa!'
-echo "Neovim LazyVim entrypoint syntax is valid."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+export HOME="$scratch" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
+export XDG_STATE_HOME="$scratch/state" XDG_CACHE_HOME="$scratch/cache"
+nvim --clean -i NONE -n -l scripts/smoke.lua

@@ -1,50 +1,25 @@
--- Remote development with distant.nvim
-return {
-  {
-    "chipsenkbeil/distant.nvim",
-    branch = "v0.3",
-    config = function()
-      require("distant"):setup({
-        manager = {
-          user = true,  -- Use user-local socket instead of global
-        },
-        -- Servers can be configured here if needed
-        servers = {
-          ["custom-server"] = {
-            connect = {
-              default = {
-                scheme = "ssh",
-                username = "custom-user",
-              },
-            },
-          },
-        },
-      })
-
-      -- Keybindings
-      local keymap = vim.keymap.set
-      keymap("n", "<leader>Dc", function()
-        vim.ui.input({ prompt = "SSH address: ", default = "ssh://custom-user@custom-server" }, function(addr)
-          if addr then vim.cmd("DistantConnect " .. addr) end
-        end)
-      end, { desc = "Distant Connect (SSH)" })
-      keymap("n", "<leader>Dl", function()
-        vim.ui.input({ prompt = "Launch address: ", default = "ssh://custom-user@custom-server" }, function(addr)
-          if addr then vim.cmd("DistantLaunch " .. addr) end
-        end)
-      end, { desc = "Distant Launch" })
-      keymap("n", "<leader>Do", "<cmd>DistantOpen<CR>", { desc = "Distant Open" })
-      keymap("n", "<leader>Ds", "<cmd>DistantShell<CR>", { desc = "Distant Shell" })
-      keymap("n", "<leader>Dw", function()
-        vim.ui.input({ prompt = "Remote directory: ", default = "/home/custom-user/" }, function(path)
-          if path then
-            vim.cmd("DistantOpen " .. path)
-          end
-        end)
-      end, { desc = "Distant Workspace (browse dir)" })
-
-      -- Remote file tree using neo-tree
-      keymap("n", "<leader>Db", "<cmd>Neotree source=distant position=left<CR>", { desc = "Distant Browse (neo-tree)" })
-    end,
+require("distant"):setup({ manager = { user = true } })
+require("neo-tree").setup({
+  sources = { "distant" },
+  default_source = "distant",
+  filesystem = { hijack_netrw_behavior = "disabled" },
+  window = { width = 30, mappings = { ["<space>"] = "none" } },
+  distant = {
+    window = {
+      mappings = {
+        ["<cr>"] = "open",
+        ["o"] = "open",
+        ["<2-LeftMouse>"] = "open",
+        ["s"] = "open_split",
+        ["v"] = "open_vsplit",
+        ["R"] = "refresh",
+        ["u"] = "navigate_up",
+        ["."] = "set_root",
+        ["H"] = "toggle_hidden",
+        ["<bs>"] = "close_node",
+        ["q"] = "close_window",
+        ["?"] = "show_help",
+      },
+    },
   },
-}
+})

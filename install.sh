@@ -1,78 +1,85 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-NVIM_CONFIG_REPO="${NVIM_CONFIG_REPO:-https://github.com/weynechen/nvim.git}"
-NVIM_CONFIG_DIR="${NVIM_CONFIG_DIR:-$HOME/.config/nvim}"
-MIN_NVIM_MINOR=12
+repo=${NVIM_CONFIG_REPO:-https://github.com/weynechen/nvim.git}
+target=${NVIM_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/nvim}
+branch=${NVIM_CONFIG_BRANCH:-}
+if [[ -z "$branch" && -z "${NVIM_CONFIG_REPO:-}" ]]; then
+  branch=refactor/lazyvim-aligned
+fi
 
-red='\033[0;31m'; green='\033[0;32m'; yellow='\033[0;33m'; nc='\033[0m'
-info() { printf '%b[*]%b %s\n' "$green" "$nc" "$*"; }
-warn() { printf '%b[!]%b %s\n' "$yellow" "$nc" "$*"; }
-error() { printf '%b[x]%b %s\n' "$red" "$nc" "$*" >&2; exit 1; }
-
+fail() { printf 'Installation failed: %s\n' "$*" >&2; exit 1; }
 usage() {
-  cat <<'EOF'
-Usage: ./install.sh [--with-deps]
-Installs this configuration into ~/.config/nvim (or NVIM_CONFIG_DIR).
-Existing non-git configurations are moved to a timestamped backup.
-Set NVIM_CONFIG_REPO to use a mirror or fork.
-EOF
+  echo 'Usage: ./install.sh [--with-deps]'
+  echo 'Override NVIM_CONFIG_DIR, NVIM_CONFIG_REPO or NVIM_CONFIG_BRANCH as needed.'
 }
-
-check_nvim() {
-  command -v nvim >/dev/null 2>&1 || error "Neovim not found. Install Neovim 0.12+ first."
-  local version minor
-  version="$(nvim --version | sed -n '1s/^NVIM v//p')"
-  minor="$(printf '%s' "$version" | cut -d. -f2)"
-  [[ "$minor" =~ ^[0-9]+$ ]] || error "Cannot determine Neovim version: $version"
-  (( minor >= MIN_NVIM_MINOR )) || error "Neovim 0.12+ required, found $version"
-  info "Neovim $version found"
-}
-
-backup_config() {
-  [[ -e "$NVIM_CONFIG_DIR" ]] || return 0
-  if [[ -d "$NVIM_CONFIG_DIR/.git" ]]; then
-    warn "existing Neovim config is a git repository; leaving it untouched"
-    return 1
+deps() {
+  local elevate=()
+  if [[ $OSTYPE == darwin* ]]; then
+    command -v brew >/dev/null || fail "Homebrew is required for --with-deps"
+    brew install git ripgrep fd lazygit tree-sitter-cli
+    return
   fi
-  local backup_dir="${NVIM_CONFIG_DIR}.backup.$(date +%Y%m%d-%H%M%S)"
-  warn "backing up existing config to $backup_dir"
-  mv -- "$NVIM_CONFIG_DIR" "$backup_dir"
-}
-
-clone_config() {
-  mkdir -p "$(dirname "$NVIM_CONFIG_DIR")"
-  info "cloning $NVIM_CONFIG_REPO -> $NVIM_CONFIG_DIR"
-  git clone --filter=blob:none "$NVIM_CONFIG_REPO" "$NVIM_CONFIG_DIR"
-}
-
-install_deps() {
+  if (( EUID != 0 )); then
+    command -v sudo >/dev/null || fail "sudo is required for --with-deps"
+    elevate=(sudo)
+  fi
   if [[ -f /etc/arch-release ]]; then
-    sudo pacman -S --needed --noconfirm ripgrep fd lazygit
+    ${elevate[@]+"${elevate[@]}"} pacman -S --needed --noconfirm git ripgrep fd lazygit tree-sitter-cli base-devel
   elif [[ -f /etc/debian_version ]]; then
-    sudo apt update
-    sudo apt install -y ripgrep fd-find
-    command -v lazygit >/dev/null 2>&1 || warn "install lazygit separately if needed"
-  elif [[ "${OSTYPE:-}" == darwin* ]]; then
-    brew install ripgrep fd lazygit
+    ${elevate[@]+"${elevate[@]}"} apt-get update
+    ${elevate[@]+"${elevate[@]}"} apt-get install -y git ripgrep fd-find build-essential curl unzip
+    echo 'Install lazygit and tree-sitter CLI separately if missing.'
   else
-    warn "unknown OS; install ripgrep, fd and lazygit manually"
+    fail "unsupported package manager"
   fi
 }
 
-main() {
-  local with_deps=0
-  case "${1:-}" in
-    "") ;;
-    --with-deps) with_deps=1 ;;
-    -h|--help) usage; return 0 ;;
-    *) usage >&2; return 2 ;;
-  esac
-  printf '\n  Neovim LazyVim installer\n  ========================\n\n'
-  check_nvim
-  if backup_config; then clone_config; else info "using existing config directory"; fi
-  (( with_deps )) && install_deps
-  printf '\n'
-  info "done; run nvim to bootstrap LazyVim and plugins"
+(( $# <= 1 )) || { usage >&2; exit 2; }
+case "${1:-}" in
+  --with-deps) deps ;;
+  -h|--help) usage; exit 0 ;;
+  "") ;;
+  *) usage >&2; exit 2 ;;
+esac
+command -v nvim >/dev/null || fail "install Neovim 0.12+ first"
+version=$(nvim --version) || fail "cannot run nvim"
+[[ $version =~ ^NVIM\ v([0-9]+)\.([0-9]+)\. ]] || fail "cannot parse Neovim version"
+(( BASH_REMATCH[1] > 0 || BASH_REMATCH[2] >= 12 )) || fail "Neovim 0.12+ required"
+command -v git >/dev/null || fail "Git is required"
+
+while [[ $target == */ && $target != / ]]; do target=${target%/}; done
+[[ $target == /* ]] || target=$PWD/$target
+[[ ! -L $target ]] || fail "leaving symlink untouched: $target"
+[[ ! -e $target || -d $target ]] || fail "not a directory: $target"
+mkdir -p "$(dirname "$target")"
+if [[ -d $target ]]; then
+  target=$(cd "$target" && pwd -P)
+  [[ $target != / && $target != "$HOME" ]] || fail "unsafe configuration directory"
+  if [[ -e $target/.git || -L $target/.git ]] || git -C "$target" rev-parse --git-dir >/dev/null 2>&1; then
+    echo "Existing Git configuration left untouched: $target"
+    exit 0
+  fi
+fi
+
+stage=$(mktemp -d "$target.install.XXXXXXXX")
+backup=
+cleanup() {
+  if [[ -n $backup && -d $backup && ! -e $target ]]; then
+    mv "$backup" "$target" || echo "Restore manually from $backup" >&2
+  fi
+  rm -rf "$stage"
 }
-main "$@"
+trap cleanup EXIT
+args=()
+if [[ -n $branch ]]; then args=(--branch "$branch"); fi
+git clone ${args[@]+"${args[@]}"} -- "$repo" "$stage/config" || fail "clone failed, check repository and branch"
+[[ -f $stage/config/init.lua ]] || fail "missing init.lua in repository"
+if [[ -d $target ]]; then
+  backup=$target.backup.$(date +%Y%m%d-%H%M%S)
+  [[ ! -e $backup && ! -L $backup ]] || fail "backup already exists: $backup"
+  mv "$target" "$backup" || fail "cannot back up $target"
+  echo "Backed up to $backup"
+fi
+mv "$stage/config" "$target" || fail "cannot install into $target"
+echo "Installed in $target. Start Neovim to install plugins with vim.pack."

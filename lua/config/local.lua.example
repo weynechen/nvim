@@ -11,3 +11,7 @@
 -- vim.env.http_proxy = "http://127.0.0.1:7890"
 -- vim.env.https_proxy = "http://127.0.0.1:7890"
 
+-- vim.g.obsidian_vault = "~/vault"
+-- vim.g.distant_address = "ssh://user@example.org"
+-- vim.g.distant_root = "/"
+-- vim.g.enable_fun = true

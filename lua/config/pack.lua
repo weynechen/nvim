@@ -1,0 +1,129 @@
+-- vim.pack installs locked revisions on first use. Activate the smaller
+-- language-specific sets only when a matching file is actually opened.
+local function add(repos)
+  local specs = {}
+  for _, repo in ipairs(repos) do
+    local name, version = repo:match("^([^@]+)@?(.*)$")
+    table.insert(specs, { src = "https://github.com/" .. name, version = version ~= "" and version or nil })
+  end
+  vim.pack.add(specs, { confirm = false })
+end
+
+add({
+  "nvim-lua/plenary.nvim",
+  "MunifTanjim/nui.nvim",
+  "nvim-mini/mini.icons",
+  "Mofiqul/vscode.nvim",
+  "akinsho/bufferline.nvim",
+  "nvim-lualine/lualine.nvim",
+  "folke/snacks.nvim",
+  "folke/noice.nvim",
+  "folke/which-key.nvim",
+  "folke/flash.nvim",
+  "nvim-mini/mini.ai",
+  "nvim-mini/mini.pairs",
+  "folke/persistence.nvim",
+  "folke/trouble.nvim",
+  "lewis6991/gitsigns.nvim",
+  "folke/todo-comments.nvim",
+  "MagicDuck/grug-far.nvim",
+  "nvim-treesitter/nvim-treesitter@main",
+  "neovim/nvim-lspconfig",
+  "mason-org/mason.nvim",
+  "NickvanDyke/opencode.nvim",
+  "ThePrimeagen/harpoon@harpoon2",
+})
+require("plugins.ui")
+require("plugins.editor")
+require("plugins.lsp")
+
+local function on_file(pattern, repos, setup)
+  vim.api.nvim_create_autocmd("FileType", {
+    pattern = pattern,
+    once = true,
+    callback = function()
+      add(repos)
+      setup()
+    end,
+  })
+end
+on_file({ "c", "cpp", "cmake" }, { "p00f/clangd_extensions.nvim", "Civitasv/cmake-tools.nvim" }, function()
+  require("plugins.debug")
+  require("cmake-tools").setup({})
+end)
+on_file("go", { "ray-x/guihua.lua", "ray-x/go.nvim" }, function()
+  require("go").setup({ lsp_cfg = false })
+end)
+on_file({ "markdown", "markdown.mdx", "quarto", "rmd" }, { "MeanderingProgrammer/render-markdown.nvim" }, function()
+  require("render-markdown").setup({ code = { disable_background = { "mermaid" } } })
+end)
+-- rustaceanvim supplies ftplugin/rust.lua, so it must be on rtp before FileType.
+add({ "mrcjkb/rustaceanvim" })
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+  pattern = "Cargo.toml",
+  once = true,
+  callback = function()
+    add({ "Saecki/crates.nvim" })
+    require("crates").setup({ lsp = { enabled = true, actions = true, completion = true, hover = true } })
+  end,
+})
+if vim.fn.executable("fcitx5-remote") == 1 then
+  add({ "keaising/im-select.nvim" })
+  require("im_select").setup({ default_command = "fcitx5-remote", default_im_select = "keyboard-us" })
+end
+if vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1 then
+  add({ "linux-cultist/venv-selector.nvim" })
+  require("venv-selector").setup({})
+  vim.keymap.set("n", "<leader>cv", "<cmd>VenvSelect<cr>", { desc = "Select virtualenv" })
+end
+
+-- CmdUndefined lets Neovim retry the original Ex command with its arguments.
+local function on_command(pattern, repos, setup)
+  vim.api.nvim_create_autocmd("CmdUndefined", {
+    pattern = pattern,
+    once = true,
+    callback = function()
+      add(repos)
+      setup()
+    end,
+  })
+end
+on_command("Oil", { "stevearc/oil.nvim" }, function()
+  require("oil").setup({ default_file_explorer = false, keymaps = { ["<C-h>"] = false, ["<C-l>"] = false } })
+end)
+on_command("Twilight*", { "folke/twilight.nvim" }, function()
+  require("twilight").setup({})
+end)
+on_command("Obsidian", { "obsidian-nvim/obsidian.nvim" }, function()
+  require("plugins.notes")
+end)
+on_command("Diffview*", { "sindrets/diffview.nvim" }, function()
+  require("plugins.git")
+end)
+on_command("Octo", { "pwntester/octo.nvim" }, function()
+  require("octo").setup({ picker = "snacks", enable_builtin = true })
+end)
+on_command(
+  { "Neotree", "Distant*" },
+  { "chipsenkbeil/distant.nvim@v0.3", "nvim-neo-tree/neo-tree.nvim@v3.x" },
+  function()
+    require("plugins.distant")
+  end
+)
+if vim.g.enable_fun then
+  add({ "tamton-aquib/duck.nvim", "eandrju/cellular-automaton.nvim", "tamton-aquib/zone.nvim" })
+end
+
+vim.api.nvim_create_user_command("Packages", function()
+  local packages = vim.pack.get()
+  vim.ui.select(packages, {
+    prompt = "Installed packages",
+    format_item = function(item)
+      return item.spec.name .. "  " .. (item.rev or ""):sub(1, 8)
+    end,
+  }, function(item)
+    if item then
+      Snacks.picker.files({ cwd = item.path })
+    end
+  end)
+end, {})

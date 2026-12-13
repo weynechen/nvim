@@ -1,7 +1,6 @@
 -- Commands for neo-tree distant source
 local renderer = require("neo-tree.ui.renderer")
 local manager = require("neo-tree.sources.manager")
-local utils = require("neo-tree.utils")
 local source = require("neo-tree.sources.distant")
 
 local M = {}
@@ -9,20 +8,24 @@ local M = {}
 -- Open file or toggle directory
 M.open = function(state)
   local node = state.tree:get_node()
-  if not node then return end
+  if not node then
+    return
+  end
 
   if node.type == "directory" then
     M.toggle_node(state)
   else
     -- Open remote file with distant
-    vim.cmd("DistantOpen " .. node:get_id())
+    require("distant").editor.open({ path = node:get_id() })
   end
 end
 
 -- Toggle directory expanded/collapsed
 M.toggle_node = function(state)
   local node = state.tree:get_node()
-  if not node then return end
+  if not node then
+    return
+  end
 
   if node.type ~= "directory" then
     M.open(state)
@@ -48,17 +51,21 @@ end
 -- Open in split
 M.open_split = function(state)
   local node = state.tree:get_node()
-  if not node or node.type == "directory" then return end
+  if not node or node.type == "directory" then
+    return
+  end
   vim.cmd("split")
-  vim.cmd("DistantOpen " .. node:get_id())
+  require("distant").editor.open({ path = node:get_id() })
 end
 
 -- Open in vsplit
 M.open_vsplit = function(state)
   local node = state.tree:get_node()
-  if not node or node.type == "directory" then return end
+  if not node or node.type == "directory" then
+    return
+  end
   vim.cmd("vsplit")
-  vim.cmd("DistantOpen " .. node:get_id())
+  require("distant").editor.open({ path = node:get_id() })
 end
 
 -- Refresh the tree
@@ -68,8 +75,8 @@ end
 
 -- Navigate up to parent directory
 M.navigate_up = function(state)
-  local path = state.path or "/home/celeste"
-  local parent = vim.fn.fnamemodify(path:gsub("/$", ""), ":h")
+  local path = state.path or vim.g.distant_root or "/"
+  local parent = vim.fs.dirname(path)
   if parent and parent ~= "" and parent ~= path then
     manager.navigate(state, parent)
   end
@@ -78,7 +85,9 @@ end
 -- Set root to current node
 M.set_root = function(state)
   local node = state.tree:get_node()
-  if not node then return end
+  if not node then
+    return
+  end
 
   if node.type == "directory" then
     manager.navigate(state, node:get_id())
@@ -91,7 +100,9 @@ end
 -- Close node or navigate to parent
 M.close_node = function(state)
   local node = state.tree:get_node()
-  if not node then return end
+  if not node then
+    return
+  end
 
   if node.type == "directory" and node:is_expanded() then
     node:collapse()
@@ -113,7 +124,12 @@ end
 
 -- Show help
 M.show_help = function(state)
-  manager.show_help(state, M)
+  require("neo-tree.sources.common.commands").show_help(state)
+end
+
+M.toggle_hidden = function(state)
+  state.hide_hidden = not state.hide_hidden
+  manager.navigate(state, state.path)
 end
 
 return M

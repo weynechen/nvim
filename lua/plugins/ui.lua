@@ -1,93 +1,108 @@
--- UI plugins - theme, bufferline, etc.
-return {
-  -- Gruvbox theme (transparent)
-  {
-    "ellisonleao/gruvbox.nvim",
-    priority = 1000,
-    lazy = false,
-    config = function()
-      require("gruvbox").setup({
-        terminal_colors = true,
-        undercurl = true,
-        underline = true,
-        bold = true,
-        italic = {
-          strings = true,
-          emphasis = true,
-          comments = true,
-          operators = false,
-          folds = true,
-        },
-        strikethrough = true,
-        invert_selection = false,
-        invert_signs = false,
-        invert_tabline = false,
-        invert_intend_guides = false,
-        inverse = true,
-        contrast = "hard",
-        palette_overrides = {},
-        overrides = {
-          -- Transparent backgrounds
-          Normal = { bg = "NONE" },
-          NormalNC = { bg = "NONE" },
-          NormalFloat = { bg = "NONE" },
-          FloatBorder = { bg = "NONE" },
-          SignColumn = { bg = "NONE" },
-          GruvboxRedSign = { bg = "NONE" },
-          GruvboxGreenSign = { bg = "NONE" },
-          GruvboxYellowSign = { bg = "NONE" },
-          GruvboxBlueSign = { bg = "NONE" },
-          GruvboxPurpleSign = { bg = "NONE" },
-          GruvboxAquaSign = { bg = "NONE" },
-          GruvboxOrangeSign = { bg = "NONE" },
-          NeoTreeNormal = { bg = "NONE" },
-          NeoTreeNormalNC = { bg = "NONE" },
-          TelescopeNormal = { bg = "NONE" },
-          TelescopeBorder = { bg = "NONE" },
-          WhichKeyFloat = { bg = "NONE" },
-          Pmenu = { bg = "NONE" },
-          PmenuSbar = { bg = "NONE" },
-          -- Alpha dashboard
-          AlphaHeader = { bg = "NONE" },
-          AlphaButtons = { bg = "NONE" },
-          AlphaFooter = { bg = "NONE" },
-          AlphaShortcut = { bg = "NONE" },
-          -- More UI elements
-          EndOfBuffer = { bg = "NONE" },
-          StatusLine = { bg = "NONE" },
-          StatusLineNC = { bg = "NONE" },
-          VertSplit = { bg = "NONE" },
-          WinSeparator = { bg = "NONE" },
-        },
-        dim_inactive = false,
-        transparent_mode = true,
-      })
-      vim.cmd.colorscheme("gruvbox")
-    end,
-  },
+require("mini.icons").setup()
+MiniIcons.mock_nvim_web_devicons()
+require("plugins.theme")
+local header = [[
+ _._     _,-'""`-._
+(,-.`._,'(       |\`-/|
+    `-.-' \ )-`( , o o)
+          `-    \`_`"'-
 
-  -- Bufferline (tabs like VS Code)
-  {
-    "akinsho/bufferline.nvim",
-    version = "*",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    event = "VeryLazy",
-    config = function()
-      require("bufferline").setup({
-        options = {
-          mode = "buffers",
-          diagnostics = "nvim_lsp",
-          offsets = {
-            { filetype = "neo-tree", text = "Explorer", text_align = "center" },
-          },
-          show_buffer_close_icons = true,
-          show_close_icon = false,
-          separator_style = "thin",
+         Hi    Weyne
+]]
+local opts = {
+  bigfile = { enabled = true, size = 5 * 1024 * 1024 },
+  dashboard = {
+    enabled = true,
+    preset = {
+      header = header,
+      keys = {
+        {
+          icon = " ",
+          key = "f",
+          desc = "Find File",
+          action = function()
+            Snacks.picker.files()
+          end,
         },
-      })
-    end,
+        { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
+        {
+          icon = " ",
+          key = "g",
+          desc = "Find Text",
+          action = function()
+            Snacks.picker.grep()
+          end,
+        },
+        {
+          icon = " ",
+          key = "r",
+          desc = "Recent Files",
+          action = function()
+            Snacks.picker.recent()
+          end,
+        },
+        {
+          icon = " ",
+          key = "c",
+          desc = "Config",
+          action = function()
+            Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
+          end,
+        },
+        {
+          icon = " ",
+          key = "s",
+          desc = "Restore Session",
+          action = function()
+            require("persistence").load()
+          end,
+        },
+        { icon = " ", key = "x", desc = "Tools", action = ":Mason" },
+        { icon = "󰒲 ", key = "l", desc = "Packages", action = ":Packages" },
+        { icon = " ", key = "q", desc = "Quit", action = ":qa" },
+      },
+    },
+    sections = { { section = "header" }, { section = "keys", gap = 1, padding = 1 } },
   },
-
-  -- Icons
-  { "nvim-tree/nvim-web-devicons", lazy = true },
+  picker = { enabled = true, sources = { explorer = { layout = { layout = { width = 30 } } } } },
+  explorer = { enabled = true },
+  input = { enabled = true },
+  indent = { enabled = true },
+  notifier = { enabled = true },
+  scope = { enabled = true },
+  scroll = { enabled = true },
+  statuscolumn = { enabled = true },
+  words = { enabled = true },
+  quickfile = { enabled = true },
+  image = {
+    enabled = true,
+    doc = vim.tbl_extend("force", { inline = true, float = true }, require("config.image_limits")()),
+    convert = { notify = true },
+  },
 }
+require("snacks").setup(opts)
+require("plugins.bufferline")
+require("lualine").setup({
+  options = {
+    globalstatus = true,
+    component_separators = "",
+    section_separators = "",
+    disabled_filetypes = { statusline = { "snacks_dashboard" } },
+  },
+  sections = {
+    lualine_a = { "mode" },
+    lualine_b = { "branch" },
+    lualine_c = { "diagnostics", { "filetype", icon_only = true }, { "filename", path = 1 } },
+    lualine_x = { "diff" },
+    lualine_y = { "progress", "location" },
+    lualine_z = {
+      function()
+        return os.date(" %R")
+      end,
+    },
+  },
+})
+if #vim.api.nvim_list_uis() > 0 then
+  require("noice").setup({ presets = { bottom_search = true, command_palette = true, long_message_to_split = true } })
+end
+return opts
