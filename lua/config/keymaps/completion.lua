@@ -1,4 +1,4 @@
-local map = vim.keymap.set
+local map = require("core.keys").map
 -- Native completion menu, snippet jumps and documentation.
 local function menu(key, visible, fallback)
   map("i", key, function()
@@ -18,7 +18,7 @@ map("i", "<C-k>", function()
 end, { expr = true })
 map("i", "<CR>", function()
   if vim.fn.pumvisible() == 0 then
-    return MiniPairs.cr()
+    return MiniPairs and MiniPairs.cr() or vim.keycode("<CR>")
   end
   return vim.keycode(vim.fn.complete_info().selected < 0 and "<C-n><C-y>" or "<C-y>")
 end, { expr = true, replace_keycodes = false })
@@ -54,4 +54,9 @@ for key, delta in pairs({ ["<C-b>"] = -4, ["<C-f>"] = 4 }) do
     end)
     return ""
   end, { expr = true })
+end
+if require("config.features").snippets then
+  require("core.keys").leader("is", function()
+    require("features.snippets").select()
+  end, "Insert snippet")
 end

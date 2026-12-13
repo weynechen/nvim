@@ -14,4 +14,18 @@
 -- vim.g.obsidian_vault = "~/vault"
 -- vim.g.distant_address = "ssh://user@example.org"
 -- vim.g.distant_root = "/"
--- vim.g.enable_fun = true
+
+-- Override only the features this machine needs to change.
+-- All supported names are listed in lua/config/features.lua.
+return {
+  -- ai = false,
+  -- debug = false,
+  -- remote = false,
+  -- obsidian = false,
+  -- animations = false,
+  -- entertainment = true,
+  -- formatters = false,
+  -- lint = false,
+  -- snippets = false,
+  -- markdown_preview = true,
+}

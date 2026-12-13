@@ -24,11 +24,14 @@
 
 ### 4.2 配置职责分离
 - init.lua：按顺序加载本地配置及 config 模块。
-- lua/config/options.lua：编辑器选项。
-- lua/config/keymaps.lua：用户快捷键。
-- lua/config/autocmds.lua：自动命令。
+- lua/core/options.lua：编辑器选项。
+- lua/config/keymaps/：用户快捷键。
+- lua/core/autocmds.lua：自动命令。
 - lua/config/local.lua：机器相关、代理和私有配置，不提交敏感信息。
-- lua/plugins/*.lua：插件声明、覆盖和按需扩展。
+- lua/config/features.lua 集中管理功能开关。
+- lua/features/ 提供可替换的功能入口。
+- lua/core/pack.lua 和 lua/plugins/ 负责插件声明与按需加载。
+- after/lsp/ 和 after/ftplugin/ 负责语言配置与缓冲区行为。
 - nvim-pack-lock.json：插件版本锁定。
 - install.sh：跨服务器安装和备份。
 - scripts/：静态检查和 smoke test。

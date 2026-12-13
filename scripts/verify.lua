@@ -46,7 +46,7 @@ local function verify()
   vim.wait(50)
   vim.cmd.Undotree()
   assert(vim.o.autocomplete)
-  local terminal = require("config.terminal")
+  local terminal = require("features.terminal")
   terminal()
   local shell = vim.api.nvim_get_current_buf()
   assert(vim.bo.buftype == "terminal" and vim.bo.channel > 0)
@@ -63,6 +63,11 @@ local function verify()
     "Terminal did not close"
   )
   assert(vim.fn.maparg("<C-e>", "i") == "", "Ctrl-E must use native cancellation")
+  assert(#require("features.snippets").list("python") > 0)
+  assert(vim.fn.maparg("ys", "n") ~= "")
+  assert(vim.fn.maparg("S", "x", false, true).desc == "Flash Treesitter")
+  assert(#vim.lsp.config.jsonls.settings.json.schemas > 0)
+  assert(not package.loaded.dap)
   require("plugins.debug")
   for _, command in ipairs({ "Neotree", "DistantLaunch", "Obsidian", "Octo", "Oil", "DiffviewOpen" }) do
     if vim.fn.exists(":" .. command) ~= 2 then
@@ -72,7 +77,7 @@ local function verify()
   end
   assert(type(require("opencode").ask) == "function")
   assert(type(require("neo-tree.sources.distant").navigate) == "function")
-  assert(type(require("config.terminal")) == "function" and type(Snacks.picker.files) == "function")
+  assert(type(require("features.terminal")) == "function" and type(Snacks.picker.files) == "function")
   assert(vim.lsp.config.ty.settings.ty.diagnosticMode == "workspace")
   local api = require("distant.api")
   api.is_ready = function()
@@ -90,7 +95,7 @@ local function verify()
     end),
     "Remote tree did not render"
   )
-  vim.cmd("packadd crates.nvim")
+
   local language_keys = {
     rust = "rd rr rt re rc rp rj rh",
     toml = "ct cr cv cf cd cu cU cA",
@@ -104,9 +109,14 @@ local function verify()
     vim.api.nvim_buf_call(buf, function()
       if ft == "toml" then
         vim.api.nvim_buf_set_name(buf, vim.fn.tempname() .. "/Cargo.toml")
+        vim.api.nvim_exec_autocmds("BufNewFile", { buffer = buf })
       end
-      vim.api.nvim_exec_autocmds("FileType", { group = "UserLanguageKeys", pattern = ft })
+      vim.bo[buf].filetype = ft
       check("n", keys, " ")
+      local first = " " .. keys:match("^%S+")
+      assert(vim.fn.maparg(first, "n", false, true).buffer == 1, ft)
+      vim.bo[buf].filetype = "text"
+      assert(vim.fn.maparg(first, "n", false, true).buffer ~= 1, "stale keys for " .. ft)
     end)
   end
   assert(vim.v.errmsg == "", vim.v.errmsg)

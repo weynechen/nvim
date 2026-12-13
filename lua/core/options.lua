@@ -1,8 +1,11 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.g.autoformat = false
-vim.g.loaded_netrwPlugin = 1
-vim.g.loaded_netrw = 1
+local features = require("config.features")
+if features.plugins then
+  vim.g.loaded_netrwPlugin = 1
+  vim.g.loaded_netrw = 1
+end
 local opt = vim.opt
 opt.number = true
 opt.relativenumber = true
@@ -28,13 +31,13 @@ opt.cursorline = true
 opt.signcolumn = "yes"
 opt.conceallevel = 2
 opt.laststatus = 3
-opt.showmode = false
+opt.showmode = not features.plugins
 opt.spell = false
 opt.autoread = true
 opt.confirm = true
 opt.pumheight = 10
 opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
-opt.autocomplete = true
+opt.autocomplete = features.completion
 opt.autocompletedelay = 100
 opt.complete = { ".^10", "w^5", "b^5" }
 opt.wildmode = "longest:full,full"

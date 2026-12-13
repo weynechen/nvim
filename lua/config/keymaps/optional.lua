@@ -1,4 +1,4 @@
-local map = vim.keymap.set
+local map = require("core.keys").map
 map("n", "<leader>dd", function()
   require("duck").hatch("🦆")
 end, { desc = "Hatch duck" })
@@ -13,5 +13,4 @@ map("n", "<leader>dc", function()
 end, { desc = "Hatch cat" })
 map("n", "<leader>fml", "<cmd>CellularAutomaton make_it_rain<cr>")
 map("n", "<leader>fmg", "<cmd>CellularAutomaton game_of_life<cr>")
-require("zone").setup({ style = "dvd", after = 300 })
 map("n", "<leader>fz", "<cmd>Zone<cr>")

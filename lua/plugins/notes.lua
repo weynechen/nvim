@@ -1,4 +1,4 @@
-local vault = vim.fn.expand(vim.g.obsidian_vault or "~/vault")
+local vault = require("features.notes").vault()
 if not vim.g.obsidian_vault then
   vim.fn.mkdir(vault, "p")
 end

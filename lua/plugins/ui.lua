@@ -10,57 +10,13 @@ local header = [[
          Hi    Weyne
 ]]
 local opts = {
+  toggle = { map = require("core.keys").map },
   bigfile = { enabled = true, size = 5 * 1024 * 1024 },
   dashboard = {
     enabled = true,
     preset = {
       header = header,
-      keys = {
-        {
-          icon = " ",
-          key = "f",
-          desc = "Find File",
-          action = function()
-            Snacks.picker.files()
-          end,
-        },
-        { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-        {
-          icon = " ",
-          key = "g",
-          desc = "Find Text",
-          action = function()
-            Snacks.picker.grep()
-          end,
-        },
-        {
-          icon = " ",
-          key = "r",
-          desc = "Recent Files",
-          action = function()
-            Snacks.picker.recent()
-          end,
-        },
-        {
-          icon = " ",
-          key = "c",
-          desc = "Config",
-          action = function()
-            Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
-          end,
-        },
-        {
-          icon = " ",
-          key = "s",
-          desc = "Restore Session",
-          action = function()
-            require("persistence").load()
-          end,
-        },
-        { icon = " ", key = "x", desc = "Tools", action = ":Mason" },
-        { icon = "󰒲 ", key = "l", desc = "Packages", action = ":Packages" },
-        { icon = " ", key = "q", desc = "Quit", action = ":qa" },
-      },
+      keys = require("config.keymaps.dashboard"),
     },
     sections = { { section = "header" }, { section = "keys", gap = 1, padding = 1 } },
   },
@@ -70,7 +26,8 @@ local opts = {
   indent = { enabled = true },
   notifier = { enabled = true },
   scope = { enabled = true },
-  scroll = { enabled = true },
+  scroll = { enabled = require("config.features").animations },
+  animate = { enabled = require("config.features").animations },
   statuscolumn = { enabled = true },
   words = { enabled = true },
   quickfile = { enabled = true },
@@ -91,9 +48,9 @@ require("lualine").setup({
   },
   sections = {
     lualine_a = { "mode" },
-    lualine_b = { "branch" },
+    lualine_b = require("config.features").git and { "branch" } or {},
     lualine_c = { "diagnostics", { "filetype", icon_only = true }, { "filename", path = 1 } },
-    lualine_x = { "diff" },
+    lualine_x = require("config.features").git and { "diff" } or {},
     lualine_y = { "progress", "location" },
     lualine_z = {
       function()

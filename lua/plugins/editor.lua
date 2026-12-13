@@ -5,9 +5,32 @@ require("flash").setup({})
 require("trouble").setup({})
 require("persistence").setup({})
 require("todo-comments").setup({})
-require("gitsigns").setup({})
+local features = require("config.features")
+if features.git then
+  require("gitsigns").setup({})
+end
+require("nvim-surround").setup({ keymaps = { visual = false } })
+require("nvim-ts-autotag").setup({})
+require("nvim-treesitter-textobjects").setup({ move = { set_jumps = true } })
+require("lazydev").setup({})
+if features.formatters then
+  require("conform").setup({
+    formatters_by_ft = {
+      lua = { "stylua" },
+      sh = { "shfmt" },
+      bash = { "shfmt" },
+      python = { "ruff_format" },
+      go = { "gofmt" },
+    },
+  })
+end
+if features.lint then
+  require("lint").linters_by_ft = { sh = { "shellcheck" }, bash = { "shellcheck" } }
+end
 require("harpoon"):setup({ settings = { save_on_toggle = true, sync_on_ui_close = true } })
-vim.g.opencode_opts = { provider = { enabled = "snacks" } }
+if features.ai then
+  vim.g.opencode_opts = { provider = { enabled = "snacks" } }
+end
 
 -- Use Neovim's highlighter with bundled or separately installed parsers.
 vim.api.nvim_create_autocmd("FileType", {

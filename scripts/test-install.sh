@@ -7,7 +7,7 @@ export HOME="$tmp" NVIM_CONFIG_REPO="$tmp/mirror" NVIM_CONFIG_DIR="$tmp/test con
 unset NVIM_CONFIG_BRANCH
 git init -q "$NVIM_CONFIG_REPO"
 cp init.lua nvim-pack-lock.json "$NVIM_CONFIG_REPO"
-cp -R lua scripts "$NVIM_CONFIG_REPO"
+cp -R lua after scripts "$NVIM_CONFIG_REPO"
 if [[ -f $NVIM_CONFIG_REPO/lua/config/local.lua ]]; then mv "$NVIM_CONFIG_REPO/lua/config/local.lua" "$tmp/local.lua"; fi
 git -C "$NVIM_CONFIG_REPO" add .
 git -C "$NVIM_CONFIG_REPO" -c user.name=test -c user.email=test@example.org commit -qm fixture
