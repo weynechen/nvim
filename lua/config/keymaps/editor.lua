@@ -2,8 +2,7 @@ local keys = require("core.keys")
 local map = keys.map
 local leader = keys.leader
 -- === FILE OPERATIONS (Ctrl+) ===
-map("n", "<C-s>", ":w<CR>", { desc = "Save file" })
-map("i", "<C-s>", "<Esc>:w<CR>a", { desc = "Save file" })
+map({ "n", "i", "x", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
 map("n", "<C-q>", ":q<CR>", { desc = "Quit" })
 map("n", "<C-n>", ":enew<CR>", { desc = "New file" })
 
