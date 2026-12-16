@@ -1,8 +1,5 @@
 -- Neo-tree source for distant.nvim remote files
 local renderer = require("neo-tree.ui.renderer")
-local manager = require("neo-tree.sources.manager")
-local events = require("neo-tree.events")
-local utils = require("neo-tree.utils")
 
 local M = {
   name = "distant",
@@ -43,27 +40,33 @@ end
 
 -- Fetch and display directory contents
 local function get_items(state, parent_id, path_to_reveal, callback)
-  local path = parent_id or state.path or "/home/celeste"
+  local path = parent_id or state.path or vim.g.distant_root or "/"
   state.path = state.path or path
 
   local ok, api = pcall(require, "distant.api")
   if not ok then
     vim.notify("distant.nvim not loaded", vim.log.levels.ERROR)
-    if callback then callback() end
+    if callback then
+      callback()
+    end
     return
   end
 
   if not api.is_ready() then
     vim.notify("No distant connection. Use <leader>Dl first.", vim.log.levels.WARN)
-    if callback then callback() end
+    if callback then
+      callback()
+    end
     return
   end
 
-  api.read_dir({ path = path, depth = 1 }, function(err, payload)
+  api.read_dir({ path = path, depth = 1, absolute = true }, function(err, payload)
     vim.schedule(function()
       if err then
         vim.notify("Distant error: " .. tostring(err), vim.log.levels.ERROR)
-        if callback then callback() end
+        if callback then
+          callback()
+        end
         return
       end
 
@@ -71,7 +74,9 @@ local function get_items(state, parent_id, path_to_reveal, callback)
       local items = {}
 
       for _, entry in ipairs(entries) do
-        table.insert(items, create_item(entry))
+        if not state.hide_hidden or not vim.fs.basename(entry.path):match("^%.") then
+          table.insert(items, create_item(entry))
+        end
       end
 
       -- Sort: directories first, then alphabetically
@@ -104,13 +109,21 @@ local function get_items(state, parent_id, path_to_reveal, callback)
         renderer.show_nodes({ root }, state)
       end
 
-      if callback then callback() end
+      if callback then
+        callback()
+      end
     end)
   end)
 end
 
 M.navigate = function(state, path, path_to_reveal, callback)
-  state.path = path or state.path or "/home/celeste"
+  -- Neo-tree passes the local cwd on first navigation. Only use remote paths.
+  if not state.remote_initialized then
+    state.path = vim.g.distant_root or "/"
+    state.remote_initialized = true
+  else
+    state.path = path or state.path
+  end
   get_items(state, nil, path_to_reveal, callback)
 end
 

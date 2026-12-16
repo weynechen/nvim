@@ -1,168 +1,72 @@
--- Editor enhancements
-return {
-  -- File explorer (like VS Code sidebar)
-  {
-    "nvim-neo-tree/neo-tree.nvim",
-    branch = "v3.x",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "nvim-tree/nvim-web-devicons",
-      "MunifTanjim/nui.nvim",
+require("mini.ai").setup({ n_lines = 500 })
+require("mini.pairs").setup({ modes = { insert = true, command = true } })
+require("which-key").setup({ preset = "helix" })
+require("flash").setup({})
+require("trouble").setup({})
+require("persistence").setup({})
+require("todo-comments").setup({})
+local features = require("config.features")
+if features.git then
+  require("gitsigns").setup({})
+end
+require("nvim-surround").setup({ keymaps = { visual = false } })
+require("nvim-ts-autotag").setup({})
+require("nvim-treesitter-textobjects").setup({ move = { set_jumps = true } })
+require("lazydev").setup({})
+if features.formatters then
+  require("conform").setup({
+    formatters_by_ft = {
+      lua = { "stylua" },
+      sh = { "shfmt" },
+      bash = { "shfmt" },
+      python = { "ruff_format" },
+      go = { "gofmt" },
     },
-    config = function()
-      require("neo-tree").setup({
-        close_if_last_window = true,
-        sources = {
-          "filesystem",
-          "buffers",
-          "git_status",
-          "distant", -- Custom distant source
-        },
-        window = {
-          width = 30,
-          mappings = {
-            ["<space>"] = "none", -- Don't conflict with leader
-          },
-        },
-        filesystem = {
-          bind_to_cwd = true,
-          cwd_target = {
-            sidebar = "window",
-            current = "window",
-          },
-          follow_current_file = { enabled = true },
-          filtered_items = {
-            hide_dotfiles = false,
-            hide_gitignored = false,
-          },
-          hijack_netrw_behavior = "open_current",
-        },
-        distant = {
-          window = {
-            mappings = {
-              ["<cr>"] = "open",
-              ["o"] = "open",
-              ["<2-LeftMouse>"] = "open",
-              ["s"] = "open_split",
-              ["v"] = "open_vsplit",
-              ["R"] = "refresh",
-              ["u"] = "navigate_up",
-              ["."] = "set_root",
-              ["H"] = "toggle_hidden",
-              ["<bs>"] = "close_node",
-              ["q"] = "close_window",
-              ["?"] = "show_help",
-            },
-          },
-        },
-      })
-    end,
-  },
+  })
+end
+if features.lint then
+  require("lint").linters_by_ft = { sh = { "shellcheck" }, bash = { "shellcheck" } }
+end
 
-  -- Oil (edit filesystem like a buffer)
-  {
-    "stevearc/oil.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = function()
-      require("oil").setup({
-        view_options = { show_hidden = true },
-        keymaps = {
-          ["<C-h>"] = false, -- Don't override window nav
-          ["<C-l>"] = false,
-        },
-      })
-    end,
-  },
+-- Use Neovim's highlighter with bundled or separately installed parsers.
+local function highlight(buf)
+  if vim.bo[buf].buftype == "" and not vim.b[buf].bigfile then
+    pcall(vim.treesitter.start, buf)
+  end
+end
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(ev)
+    highlight(ev.buf)
+  end,
+})
 
-  -- Terminal
-  {
-    "akinsho/toggleterm.nvim",
-    version = "*",
-    config = function()
-      require("toggleterm").setup({
-        size = 15,
-        -- open_mapping = [[<C-`>]],
-        direction = "horizontal",
-        shade_terminals = true,
-      })
-    end,
-  },
-
-  -- Autopairs
-  {
-    "windwp/nvim-autopairs",
-    event = "InsertEnter",
-    config = true,
-  },
-
-  -- Comment
-  {
-    "numToStr/Comment.nvim",
-    event = { "BufReadPost", "BufNewFile" },
-    config = true,
-  },
-
-  -- Trouble (diagnostics, quickfix in a nice UI)
-  {
-    "folke/trouble.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    cmd = "Trouble",
-    opts = {},
-  },
-
-  -- Surround
-  {
-    "kylechui/nvim-surround",
-    version = "*",
-    event = "VeryLazy",
-    config = true,
-  },
-
-  -- Git signs
-  {
-    "lewis6991/gitsigns.nvim",
-    event = { "BufReadPost", "BufNewFile" },
-    config = function()
-      require("gitsigns").setup({
-        signs = {
-          add = { text = "│" },
-          change = { text = "│" },
-          delete = { text = "_" },
-          topdelete = { text = "‾" },
-          changedelete = { text = "~" },
-        },
-      })
-    end,
-  },
-
-  -- Better markdown rendering
-  {
-    "MeanderingProgrammer/render-markdown.nvim",
-    dependencies = { "nvim-treesitter/nvim-treesitter" },
-    ft = { "markdown" },
-    config = function()
-      require("render-markdown").setup({
-        enabled = true,
-        render_modes = { "n", "v", "i", "c" },
-        checkbox = {
-          enabled = true,
-          unchecked = {
-            icon = "󰄱 ",
-            highlight = "RenderMarkdownUnchecked",
-          },
-          checked = {
-            icon = "󰄵 ",
-            highlight = "RenderMarkdownChecked",
-          },
-        },
-        bullet = {
-          enabled = true,
-          icons = { "•", "◦", "▪", "▫" },
-        },
-      })
-      -- Set highlight colors (catppuccin mocha palette)
-      vim.api.nvim_set_hl(0, "RenderMarkdownUnchecked", { fg = "#89b4fa" })  -- blue
-      vim.api.nvim_set_hl(0, "RenderMarkdownChecked", { fg = "#a6e3a1" })    -- green
-    end,
-  },
-}
+-- Install parsers for everyday languages once, in the background.
+if features.parsers then
+  local wanted = {
+    "bash", "c", "cmake", "cpp", "css", "diff", "go", "gomod", "gosum", "gowork",
+    "html", "javascript", "jsdoc", "json", "lua", "luadoc", "luap", "markdown",
+    "markdown_inline", "printf", "python", "query", "regex", "rust", "toml", "tsx",
+    "typescript", "vim", "vimdoc", "yaml",
+  }
+  local ts = require("nvim-treesitter")
+  local installed = ts.get_installed("parsers")
+  local missing = vim.tbl_filter(function(lang)
+    return not vim.tbl_contains(installed, lang)
+  end, wanted)
+  if #missing > 0 then
+    local cc = vim.iter({ "cc", "gcc", "clang" }):any(function(c)
+      return vim.fn.executable(c) == 1
+    end)
+    if vim.fn.executable("tree-sitter") == 1 and cc then
+      ts.install(missing):await(vim.schedule_wrap(function()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.api.nvim_buf_is_loaded(buf) then
+            highlight(buf)
+          end
+        end
+      end))
+    else
+      vim.notify("Tree-sitter parsers need the tree-sitter CLI and a C compiler", vim.log.levels.WARN)
+    end
+  end
+end

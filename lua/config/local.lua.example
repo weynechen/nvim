@@ -6,8 +6,23 @@
 -- vim.env.http_proxy = "socks5://127.0.0.1:10803"
 -- vim.env.https_proxy = "socks5://127.0.0.1:10803"
 -- vim.env.ALL_PROXY = "socks5://127.0.0.1:10803"
+-- Loopback hosts bypass the proxy automatically unless you set vim.env.no_proxy yourself.
 
 -- Or use http proxy
 -- vim.env.http_proxy = "http://127.0.0.1:7890"
 -- vim.env.https_proxy = "http://127.0.0.1:7890"
 
+-- vim.g.distant_address = "ssh://user@example.org"
+-- vim.g.distant_root = "/"
+
+-- Override only the features this machine needs to change.
+-- All supported names are listed in lua/config/features.lua.
+return {
+  -- remote = false,
+  -- animations = false,
+  -- entertainment = true,
+  -- formatters = false,
+  -- lint = false,
+  -- snippets = false,
+  -- markdown_preview = true,
+}
