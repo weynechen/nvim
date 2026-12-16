@@ -26,6 +26,9 @@ opt.timeoutlen = 300
 opt.mouse = "a"
 opt.clipboard = "unnamedplus"
 opt.termguicolors = true
+-- Terminal title "project · file [+] - nvim" tells multiple windows apart.
+opt.title = true
+opt.titlestring = "%{fnamemodify(getcwd(), ':t')} · %t%( %M%) - nvim"
 opt.background = "dark"
 opt.cursorline = true
 opt.signcolumn = "yes"
