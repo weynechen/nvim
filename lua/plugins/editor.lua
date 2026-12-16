@@ -50,15 +50,18 @@ if features.parsers then
   }
   local ts = require("nvim-treesitter")
   local installed = ts.get_installed("parsers")
+  local queries = require("nvim-treesitter.config").get_install_dir("queries")
+  -- Query dirs are symlinks into the plugin checkout; they dangle when the
+  -- parsers were installed by another NVIM_APPNAME, which leaves no highlights.
   local missing = vim.tbl_filter(function(lang)
-    return not vim.tbl_contains(installed, lang)
+    return not vim.tbl_contains(installed, lang) or not vim.uv.fs_stat(queries .. "/" .. lang)
   end, wanted)
   if #missing > 0 then
     local cc = vim.iter({ "cc", "gcc", "clang" }):any(function(c)
       return vim.fn.executable(c) == 1
     end)
     if vim.fn.executable("tree-sitter") == 1 and cc then
-      ts.install(missing):await(vim.schedule_wrap(function()
+      ts.install(missing, { force = true }):await(vim.schedule_wrap(function()
         for _, buf in ipairs(vim.api.nvim_list_bufs()) do
           if vim.api.nvim_buf_is_loaded(buf) then
             highlight(buf)
