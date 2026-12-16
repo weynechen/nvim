@@ -1,6 +1,10 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 vim.g.autoformat = false
+-- No remote plugins use these hosts; disabling them avoids startup probes.
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
 local features = require("config.features")
 if features.plugins then
   vim.g.loaded_netrwPlugin = 1
