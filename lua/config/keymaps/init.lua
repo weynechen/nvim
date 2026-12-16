@@ -17,10 +17,7 @@ require("config.keymaps.ui")
 require("config.keymaps.diagnostics")
 for feature, module in pairs({
   git = "git",
-  debug = "debug",
-  ai = "ai",
   remote = "remote",
-  obsidian = "notes",
   entertainment = "optional",
 }) do
   if features[feature] then

@@ -14,11 +14,9 @@ function M.check()
   health.start("External tools for enabled features")
   for feature, commands in pairs({
     plugins = { "git", "rg", "tree-sitter" },
-    git = { "lazygit", "gh" },
+    git = { "lazygit" },
     remote = { "distant" },
-    ai = { "opencode" },
     lint = { "shellcheck" },
-    debug = { "codelldb", "dlv", "debugpy-adapter" },
     formatters = { "stylua", "shfmt", "ruff", "gofmt" },
   }) do
     if features[feature] then

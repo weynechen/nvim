@@ -54,7 +54,6 @@ for key, cmd in pairs({
   bP = "BufferLineGroupClose ungrouped",
   br = "BufferLineCloseRight",
   bl = "BufferLineCloseLeft",
-  tw = "Twilight",
 }) do
   leader(key, "<cmd>" .. cmd .. "<cr>", cmd)
 end

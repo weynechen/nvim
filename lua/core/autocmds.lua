@@ -41,6 +41,16 @@ vim.api.nvim_create_autocmd("LspDetach", {
     end)
   end,
 })
+if features.completion then
+  -- Native cmdline autocompletion (:help cmdline-autocompletion).
+  vim.api.nvim_create_autocmd("CmdlineChanged", {
+    group = group,
+    pattern = { ":", "/", "?" },
+    callback = function()
+      vim.fn.wildtrigger()
+    end,
+  })
+end
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = group,
   callback = function(ev)

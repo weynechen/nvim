@@ -17,7 +17,7 @@ nvim --headless -i NONE '+luafile scripts/verify.lua'
 cmp nvim-pack-lock.json "$XDG_CONFIG_HOME/nvim/nvim-pack-lock.json"
 cat >"$XDG_CONFIG_HOME/nvim/lua/config/local.lua" <<'LUA'
 return {
-  git=false, debug=false, ai=false, remote=false, obsidian=false,
+  git=false, remote=false,
   terminal=false, completion=false, animations=false, formatters=false, lint=false,
 }
 LUA

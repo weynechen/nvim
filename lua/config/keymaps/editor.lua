@@ -17,7 +17,6 @@ map("v", "<C-/>", "gc", { desc = "Toggle comment", remap = true })
 map("n", "<C-_>", "gcc", { desc = "Toggle comment", remap = true })
 map("v", "<C-_>", "gc", { desc = "Toggle comment", remap = true })
 map("n", "<C-a>", "ggVG", { desc = "Select all" })
-map("n", "<C-d>", "viw", { desc = "Select word" })
 
 -- === LINE OPERATIONS (Alt+) ===
 map("n", "<A-Up>", ":m .-2<CR>==", { desc = "Move line up", silent = true })

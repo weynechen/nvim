@@ -30,14 +30,6 @@ for key, cmd in pairs({
   gh = "DiffviewFileHistory %",
   gH = "DiffviewFileHistory",
   gq = "DiffviewClose",
-  gpr = "Octo pr list",
-  gpc = "Octo pr create",
-  gis = "Octo issue list",
-  gic = "Octo issue create",
-  gi = "Octo issue list",
-  gp = "Octo pr list",
-  gI = "Octo issue search",
-  gP = "Octo pr search",
 }) do
   leader(key, "<cmd>" .. cmd .. "<cr>", cmd)
 end

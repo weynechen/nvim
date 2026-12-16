@@ -1,9 +1,6 @@
 local M = {}
 local features = require("config.features")
 function M.rust(map)
-  if features.debug then
-    map("rd", require("features.debug").rust, "Rust debuggables")
-  end
   map("rr", "<cmd>RustLsp runnables<CR>", "Rust runnables")
   map("rt", "<cmd>RustLsp testables<CR>", "Rust testables")
   map("re", "<cmd>RustLsp expandMacro<CR>", "Expand macro")
@@ -50,9 +47,6 @@ function M.cmake(map)
   map("cg", "<cmd>CMakeGenerate<CR>", "CMake generate")
   map("cb", "<cmd>CMakeBuild<CR>", "CMake build")
   map("cr", "<cmd>CMakeRun<CR>", "CMake run")
-  if features.debug then
-    map("cd", "<cmd>CMakeDebug<CR>", "CMake debug")
-  end
   map("cy", "<cmd>CMakeSelectBuildType<CR>", "Select build type")
   map("ct", "<cmd>CMakeSelectBuildTarget<CR>", "Select target")
   map("cl", "<cmd>CMakeSelectLaunchTarget<CR>", "Select launch target")

@@ -27,10 +27,6 @@ end
 if features.lint then
   require("lint").linters_by_ft = { sh = { "shellcheck" }, bash = { "shellcheck" } }
 end
-require("harpoon"):setup({ settings = { save_on_toggle = true, sync_on_ui_close = true } })
-if features.ai then
-  vim.g.opencode_opts = { provider = { enabled = "snacks" } }
-end
 
 -- Use Neovim's highlighter with bundled or separately installed parsers.
 vim.api.nvim_create_autocmd("FileType", {

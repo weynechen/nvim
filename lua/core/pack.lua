@@ -35,11 +35,7 @@ add({
   "nvim-treesitter/nvim-treesitter@main",
   "neovim/nvim-lspconfig",
   "mason-org/mason.nvim",
-  "ThePrimeagen/harpoon@harpoon2",
 })
-if features.ai then
-  add({ "NickvanDyke/opencode.nvim" })
-end
 if features.git then
   add({ "lewis6991/gitsigns.nvim" })
 end
@@ -111,20 +107,9 @@ end
 on_command("Oil", { "stevearc/oil.nvim" }, function()
   require("oil").setup({ default_file_explorer = false, keymaps = { ["<C-h>"] = false, ["<C-l>"] = false } })
 end)
-on_command("Twilight*", { "folke/twilight.nvim" }, function()
-  require("twilight").setup({})
-end)
-if features.obsidian then
-  on_command("Obsidian", { "obsidian-nvim/obsidian.nvim" }, function()
-    require("plugins.notes")
-  end)
-end
 if features.git then
   on_command("Diffview*", { "sindrets/diffview.nvim" }, function()
     require("plugins.git")
-  end)
-  on_command("Octo", { "pwntester/octo.nvim" }, function()
-    require("octo").setup({ picker = "snacks", enable_builtin = true })
   end)
 end
 if features.remote then
@@ -135,16 +120,6 @@ if features.remote then
       require("plugins.distant")
     end
   )
-end
-if features.debug then
-  vim.api.nvim_create_autocmd("CmdUndefined", {
-    pattern = "CMakeDebug*",
-    once = true,
-    callback = function()
-      require("plugins.debug")
-      require("cmake-tools").register_dap_function()
-    end,
-  })
 end
 if features.entertainment then
   add({ "tamton-aquib/duck.nvim", "eandrju/cellular-automaton.nvim", "tamton-aquib/zone.nvim" })

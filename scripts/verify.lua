@@ -22,30 +22,33 @@ local function verify()
   end
   check(
     "n",
-    [[<C-s> <C-q> <C-n> <C-p> <C-S-p> <C-S-f> <C-S-e> <C-f> <C-z> <C-S-z> <C-/> <C-a> <C-d>
+    [[<C-s> <C-q> <C-n> <C-p> <C-S-p> <C-S-f> <C-S-e> <C-f> <C-z> <C-S-z> <C-/> <C-a>
     <A-Up> <A-Down> <A-S-Up> <A-S-Down> <C-S-l> <C-\> <C-S-\> <C-h> <C-j> <C-k> <C-l> <C-Tab> <C-S-Tab>
-    <C-1> <C-2> <C-3> <C-4> <C-5> <C-g> <Esc> J n N <C-`> | <F5> <F10> <F11> <F12> s S]]
+    <C-1> <C-2> <C-3> <C-4> <C-5> <C-g> <Esc> J n N <C-`> | s S]]
   )
   check("i", "<Tab> <S-Tab> <CR> <C-j> <C-k> <C-b> <C-f> <C-Space> <C-s> <A-Up> <A-Down>")
   check("x", "<C-/> <A-Up> <A-Down> < >")
   check("t", "<C-`>")
-  check("t", "tt at", " ")
-  check("x", "aa as", " ")
+  check("t", "tt", " ")
   check(
     "n",
-    [[h e E fe fE ft fT ff fF fr sg sG fb n l tt xx xX xs xl xq cs aa as at Dc Dl Do Ds Dw Db gg gf gb gd gh gH gq gpr gpc gis gic
-    ha hh h1 h2 h3 h4 hp hn sr sw sf qs ql qd z Z . S bd cR gB u tw db dB dl dr du dc dq
-    oo on oq os ot oy ob ol od ov op owp ok owk opk]],
+    [[h e E fe fE ft fT ff fF fr sg sG fb n l tt xx xX xs xl xq cs Dc Dl Do Ds Dw Db gg gf gb gd gh gH gq
+    sr sw sf qs ql qd z Z . S bd cR gB u]],
     " "
   )
   assert(vim.fn.maparg(" h", "n", false, true).desc == "Dashboard")
   assert(vim.fn.maparg("<C-h>", "n") == "<C-W>h" or vim.fn.maparg("<C-h>", "n") == "<C-w>h")
   assert(vim.fn.maparg("<C-/>", "n") == "gcc")
+  assert(vim.fn.maparg("<C-d>", "n") == "", "Ctrl+d must stay native half-page scroll")
+  for _, key in ipairs({ "<F5>", " db", " oo", " tw", " gpr", " ha", " h1" }) do
+    assert(vim.fn.maparg(key, "n") == "", "removed feature still mapped: " .. key)
+  end
   vim.fn.maparg(" u", "n", false, true).callback()
   assert(vim.bo.filetype == "nvim-undotree")
   vim.wait(50)
   vim.cmd.Undotree()
   assert(vim.o.autocomplete)
+  assert(vim.o.wildmode:find("noselect") and #vim.api.nvim_get_autocmds({ event = "CmdlineChanged", group = "UserConfig" }) > 0, "Cmdline autocompletion")
   local terminal = require("features.terminal")
   terminal()
   local shell = vim.api.nvim_get_current_buf()
@@ -67,15 +70,12 @@ local function verify()
   assert(vim.fn.maparg("ys", "n") ~= "")
   assert(vim.fn.maparg("S", "x", false, true).desc == "Flash Treesitter")
   assert(#vim.lsp.config.jsonls.settings.json.schemas > 0)
-  assert(not package.loaded.dap)
-  require("plugins.debug")
-  for _, command in ipairs({ "Neotree", "DistantLaunch", "Obsidian", "Octo", "Oil", "DiffviewOpen" }) do
+  for _, command in ipairs({ "Neotree", "DistantLaunch", "Oil", "DiffviewOpen" }) do
     if vim.fn.exists(":" .. command) ~= 2 then
       vim.api.nvim_exec_autocmds("CmdUndefined", { pattern = command })
     end
     assert(vim.fn.exists(":" .. command) == 2, command)
   end
-  assert(type(require("opencode").ask) == "function")
   assert(type(require("neo-tree.sources.distant").navigate) == "function")
   assert(type(require("features.terminal")) == "function" and type(Snacks.picker.files) == "function")
   assert(vim.lsp.config.ty.settings.ty.diagnosticMode == "workspace")
@@ -97,10 +97,10 @@ local function verify()
   )
 
   local language_keys = {
-    rust = "rd rr rt re rc rp rj rh",
+    rust = "rr rt re rc rp rj rh",
     toml = "ct cr cv cf cd cu cU cA",
     go = "gr gt gtf gc gi ge gs ga",
-    cpp = "lh lt lm la cg cb cr cd cy ct cl co cc",
+    cpp = "lh lt lm la cg cb cr cy ct cl co cc",
     typescript = "jo js jr jf ja jd jR",
   }
   local global_count = count

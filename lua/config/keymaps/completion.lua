@@ -55,6 +55,12 @@ for key, delta in pairs({ ["<C-b>"] = -4, ["<C-f>"] = 4 }) do
     return ""
   end, { expr = true })
 end
+-- Keep <Up>/<Down> as history navigation while the cmdline menu is open.
+for _, key in ipairs({ "<Up>", "<Down>" }) do
+  map("c", key, function()
+    return vim.fn.wildmenumode() == 1 and "<C-e>" .. key or key
+  end, { expr = true })
+end
 if require("config.features").snippets then
   require("core.keys").leader("is", function()
     require("features.snippets").select()

@@ -40,7 +40,9 @@ opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
 opt.autocomplete = features.completion
 opt.autocompletedelay = 100
 opt.complete = { ".^10", "w^5", "b^5" }
-opt.wildmode = "longest:full,full"
+-- With cmdline autocompletion the menu opens while typing, so do not
+-- auto-insert the longest match; <Tab> picks the first item instead.
+opt.wildmode = features.completion and "noselect:lastused,full" or "longest:full,full"
 opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "folds", "globals", "localoptions" }
 opt.list = true
 opt.foldlevel = 99
