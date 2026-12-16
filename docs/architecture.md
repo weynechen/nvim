@@ -35,12 +35,22 @@ return {
 | parsers | true | 启动时在后台补装缺少的常用 Tree-sitter 解析器，列表在 `lua/plugins/editor.lua`。缺少 Tree-sitter CLI 或 C 编译器时只提示一次 |
 | git、terminal、remote | true | 分别控制对应工作流。关闭 terminal 停用项目 shell 键位，其他插件仍可使用自己的终端 |
 | animations | true | 控制 Snacks 动画和滚动 |
+| usage | true | 统计插件使用次数，见下文「插件使用统计」 |
 | formatters、lint | true | 关闭 formatters 时改用原生 LSP 格式化。关闭 lint 停止外部 ShellCheck 诊断 |
 | entertainment、markdown_preview | false | 分别启用娱乐插件、浏览器 Markdown 预览 |
 
 旧版只设置 `vim.g` 或 `vim.env` 的 local.lua 仍可用。未知名称和非布尔值在启动时会报错。修改后重新启动。使用 `NVIM_NO_PLUGINS=1 nvim` 可临时进入无插件模式。
 
 **下载与激活是两步。** 首次调用 vim.pack 时，Neovim 会恢复锁文件里的全部插件。单项开关控制加载、事件和键位，不能避免锁定仓库的首次下载。插件模式使用同一份锁，避免各机器各自生成大部分版本记录。显式打开娱乐功能会增加本地锁条目。无插件模式完全跳过包恢复。
+
+## 插件使用统计
+
+`lua/core/usage.lua` 记录两类事件，退出时把本次会话的增量合并进 `stdpath("state")/plugin-usage.json`，多个会话同时运行也能正确累加。
+
+- **快捷键**：`core.keys` 的 `map` 和 `buffer` 会包装 rhs。函数 rhs 执行时临时挂一个 Lua 调用钩子，遇到第一个来自 `pack/core/opt/<插件>/` 的调用帧就记到该插件并立即卸下钩子。只记第一个插件，是为了只计入快捷键直接调用的插件，不把它顺带触发的自动命令也算进去。`<cmd>X<cr>` 形式的 rhs 改为执行同一条命令的函数，并按命令归属计数。其他按键序列保持原样，不计数。
+- **命令**：`CmdlineLeave` 解析命令行，只记录大写开头的用户命令。命令归属由其 Lua 回调的源文件，或 Vimscript 命令的脚本路径决定。
+
+`:PluginUsage` 列出 `vim.pack.get()` 中从未被计数的插件、各插件计数和各动作计数。插件自带的默认键位（如 nvim-surround 的 `ys`）和只靠自动命令工作的插件不会被计数。
 
 ## 改键与替换实现
 

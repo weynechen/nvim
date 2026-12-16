@@ -98,6 +98,12 @@ Leader 是 `Space`。`Space sk` 可以搜索所有快捷键。
 
 首次启动会在后台安装约 30 种常用语言的 Tree-sitter 解析器。其他语言用 `:TSInstall <语言>` 安装。
 
+## 找出不用的插件
+
+每次使用本配置定义的快捷键，或执行 `:Mason` 这类插件命令，都会给对应的插件计一次数。计数跨会话累计，保存在 `~/.local/state/nvim/plugin-usage.json`。执行 `:PluginUsage` 可以查看从未用过的插件、按使用次数排序的插件，以及背后对应的快捷键和命令。
+
+自动工作的插件始终显示为 0，比如语法高亮、状态栏、自动补全括号，以及只被其他插件调用的依赖库。删除前请自行判断这类插件是否还需要。
+
 ## 按机器设置
 
 把 `lua/config/local.lua.example` 复制为 `lua/config/local.lua`。这个文件被 Git 忽略，用来放代理、远程主机和功能开关：
@@ -120,6 +126,7 @@ return {
 | `git`、`terminal`、`remote` | 开 | Git 工具、项目终端、基于 distant 的远程编辑 |
 | `formatters`、`lint` | 开 | Conform 格式化器和 nvim-lint；关闭后改用 LSP 格式化 |
 | `animations` | 开 | 滚动和界面动画 |
+| `usage` | 开 | 为 `:PluginUsage` 统计插件使用次数 |
 | `markdown_preview` | 关 | 浏览器 Markdown 预览 |
 | `entertainment` | 关 | 娱乐插件 |
 
