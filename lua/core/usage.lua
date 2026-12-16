@@ -37,7 +37,7 @@ local function first_plugin(fn, ...)
     calls = calls + 1
     local info = debug.getinfo(2, "S")
     found = plugin_of(info and info.source)
-    if found or calls > 20000 then
+    if found or calls > 5000 then
       debug.sethook()
     end
   end, "c")
