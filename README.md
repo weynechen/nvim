@@ -1,66 +1,164 @@
-# Weyne 的 Neovim 配置
+# Neovim for VS Code users
 
-面向 Neovim 0.12+。使用 `vim.pack` 和 `nvim-pack-lock.json`，可独立于 LazyVim 启动。保留 VS Code 深色主题、猫咪首页、灰色非活动标签、30 列文件侧栏和四空格缩进。
+[中文文档](docs/README_CN.md)
 
-## 先隔离试用
+A Neovim configuration for people coming from VS Code. It keeps the shortcuts your fingers already know (`Ctrl+s`, `Ctrl+p`, `Ctrl+Shift+f`, `Ctrl+/`), the VS Code dark theme and a file sidebar, and builds everything else on what Neovim 0.12+ now ships natively.
 
-需要 Git 和 Neovim 0.12+。首次启动会通过 HTTPS 下载锁定的插件。使用单独的应用名可同时隔离配置、插件、缓存和会话。
+No LazyVim, no lazy.nvim, no nvim-cmp. Plugins are managed by the built-in `vim.pack` and pinned in `nvim-pack-lock.json`, so every machine runs exactly the same versions.
 
-```bash
-git clone --branch refactor/lazyvim-aligned https://github.com/weynechen/nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}/nvim-native"
-NVIM_APPNAME=nvim-native nvim
-```
+## Highlights
 
-直接执行 `nvim` 即可回到原配置。需要代理时，在第一次启动前将 `lua/config/local.lua.example` 复制为同目录的 `local.lua` 并修改。这个文件已被 Git 忽略。
+- **Familiar keys.** VS Code style shortcuts on top of normal Vim editing. Press `Space` and wait, and which-key lists everything else.
+- **Native first.** Completion uses `autocomplete` and `vim.lsp.completion`, snippets use `vim.snippet`, commenting uses the built-in `gc`, and the terminal is a plain terminal buffer. Fewer plugins means fewer things that break when Neovim upgrades.
+- **Works out of the box for everyday languages.** Python, Go, C/C++, JavaScript/TypeScript, Rust, Lua and Markdown, with language servers from Mason and Tree-sitter parsers installed automatically in the background.
+- **Pinned and reproducible.** One lockfile for all plugins. Update, review and roll back with `vim.pack`.
+- **One switch per feature.** Turn off Git, remote editing, animations, formatters and more per machine with a small `local.lua`, for example on a lightweight server.
+- **Tested.** CI runs on Neovim 0.12.0, stable and nightly for the full config, a trimmed server profile and a no-plugin mode.
 
-## 安装为默认配置
+## Requirements
 
-```bash
-git clone --branch refactor/lazyvim-aligned https://github.com/weynechen/nvim.git nvim-setup
-cd nvim-setup
-./install.sh
-# 如需安装辅助工具，显式执行
-./install.sh --with-deps
-```
-
-脚本默认安装到 `${XDG_CONFIG_HOME:-$HOME/.config}/nvim`。它先在同级临时目录完成克隆，再将已有非 Git 目录备份为 `nvim.backup.YYYYmmdd-HHMMSS`。已有 Git 仓库或 worktree 会保留并提示，符号链接会拒绝覆盖。直接克隆到配置目录后也可运行脚本检查版本。
-
-- `NVIM_CONFIG_REPO` 指定镜像或 fork，默认跟随该仓库的默认分支。可同时设置 `NVIM_CONFIG_BRANCH`。原仓库在审阅期间默认克隆本分支。
-- `NVIM_CONFIG_DIR` 只决定写入位置。要让 Neovim 读取自定义目录，配合设置 `XDG_CONFIG_HOME` 和 `NVIM_APPNAME`。
-- 默认不调用系统包管理器。`--with-deps` 支持 Ubuntu、Debian、Arch Linux、macOS Homebrew。Neovim 请预先安装。Debian 系的 `fd` 命令通常叫 `fdfind`，LazyGit 和 Tree-sitter CLI 按需另装。
-- 恢复备份时，请先关闭 Neovim，把新目录另行移走，再将备份改回原名。Git 用户也可以切回原分支或提交。
-
-## 按机器选择功能
-
-在 `lua/config/local.lua` 返回 `{ remote = false, git = false }` 即可关闭对应入口。正常插件模式仍会恢复整份锁。离线启动可以直接运行 `NVIM_NO_PLUGINS=1 nvim`。
-
-查看[架构和维护指南](docs/architecture.md)了解目录、开关、替换插件和升级回退。运行 `:checkhealth core` 检查本机工具与版本锁。
-
-## 日常使用
-
-Leader 是空格。按空格等候 which-key 提示，或用 `Space sk` 搜索键位。详见[键位、迁移与验收记录](description.md)。
-
-| 任务 | 入口 |
+| Needed | Optional |
 | --- | --- |
-| 插件列表、更新、按锁恢复 | `:Packages`、`:lua vim.pack.update()`、`:lua vim.pack.update(nil, { target = 'lockfile' })` |
-| 片段、包围操作 | `Space is` 选择 friendly-snippets 片段，原生展开。普通模式 `ys`、`cs`、`ds` 操作括号和引号 |
-| 语法跳转 | `]f`、`[f` 跳函数，c 跳类，a 跳参数。需要对应的 Tree-sitter 解析器 |
-| 格式化 | `Space cf`，有可用外部格式化器时用 Conform，否则使用 LSP。`Space uf`、`Space uF` 控制保存格式化 |
-| 语言服务 | `:Mason` 安装工具，`:checkhealth vim.lsp` 检查连接，`:lsp restart` 重启 |
-| 语法解析 | 首次启动在后台自动安装常用语言的解析器（Python、Go、C/C++、JS/TS、Rust、Lua、Shell、Markdown 等），需要 C 编译器、curl、tar 和 Tree-sitter CLI。其他语言执行 `:TSInstall <语言>`，local.lua 中 `parsers = false` 关闭自动安装 |
-| 搜索、终端、文件浏览 | `Ctrl+p`、`Space tt`、`Space e` |
-| Git | `Space gg` 需要 lazygit |
-| 远程 | `Space Dl` 需要兼容 distant.nvim v0.3 的 distant CLI |
+| Neovim 0.12 or newer | [lazygit](https://github.com/jesseduffield/lazygit) for `Space gg` |
+| Git | C compiler and [tree-sitter CLI](https://github.com/tree-sitter/tree-sitter) for automatic parser install |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) and [fd](https://github.com/sharkdp/fd) for search | [distant](https://github.com/chipsenkbeil/distant) for remote editing |
+| A [Nerd Font](https://www.nerdfonts.com/) in your terminal | A terminal with truecolor, such as Kitty, WezTerm or Ghostty |
 
-系统 PATH 和 Mason 中可用的语言服务器会自动启用。按项目选择工具，例如 `:MasonInstall ty ruff lua-language-server clangd vtsls marksman`。Rust 使用 rust-analyzer。默认关闭保存格式化。浏览器 Markdown 预览可在 local.lua 中启用 `markdown_preview = true`，首次使用前运行 `:call mkdp#util#install()`，再执行 `:MarkdownPreview`。Mermaid 图片预览需要 mmdc、ImageMagick 和支持图片协议的终端。
+## Try it without touching your current setup
 
-## 检查
+`NVIM_APPNAME` keeps this config, its plugins, cache and sessions fully separate from your existing Neovim.
 
 ```bash
-shellcheck install.sh scripts/*.sh
-./scripts/smoke-test.sh
-./scripts/test-install.sh
-./scripts/integration.sh
+git clone https://github.com/weynechen/nvim.git ~/.config/nvim-vscode
+NVIM_APPNAME=nvim-vscode nvim
 ```
 
-前两个测试脚本离线运行。最后一个会在临时 HOME 中联网安装真实插件，退出时清理临时目录。它依次检查完整配置和精简服务器配置，用模拟远程目录检查 Distant 文件树，不会连接私人服务器。
+The first start downloads the pinned plugins. Plain `nvim` still opens your old config. To remove the trial, delete `~/.config/nvim-vscode` and the `nvim-vscode` folders under `~/.local/share`, `~/.local/state` and `~/.cache`.
+
+## Install as your default config
+
+```bash
+git clone https://github.com/weynechen/nvim.git nvim-setup
+cd nvim-setup
+./install.sh              # clone into ~/.config/nvim
+./install.sh --with-deps  # also install git, ripgrep, fd and friends
+```
+
+The installer never overwrites your work:
+
+- An existing non-Git config is moved to `nvim.backup.YYYYmmdd-HHMMSS`.
+- An existing Git repository or a symlink is left untouched.
+- `--with-deps` supports Ubuntu/Debian, Arch Linux and macOS (Homebrew). Install Neovim itself beforehand.
+- `NVIM_CONFIG_REPO`, `NVIM_CONFIG_BRANCH` and `NVIM_CONFIG_DIR` let you install a fork, a branch or another directory.
+
+Already on LazyVim? Rename your four `nvim` folders (`~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache`) to `nvim-lazyvim` first, and keep running the old setup with `NVIM_APPNAME=nvim-lazyvim nvim`.
+
+## Key bindings
+
+`Space` is the leader. `Space sk` searches all key bindings.
+
+| Action | Key |
+| --- | --- |
+| Save / quit / new file | `Ctrl+s` / `Ctrl+q` / `Ctrl+n` |
+| Find file / command palette | `Ctrl+p` / `Ctrl+Shift+p` |
+| Search in project / find in file | `Ctrl+Shift+f` / `Ctrl+f` |
+| Toggle comment / undo / redo | `Ctrl+/` / `Ctrl+z` / `Ctrl+Shift+z` |
+| Move line / copy line | `Alt+Up/Down` / `Alt+Shift+Up/Down` |
+| File sidebar / editable directory (Oil) | `Space e` / `Ctrl+Shift+e` |
+| Terminal | `` Ctrl+` `` or `Space tt` |
+| Switch buffer | `Ctrl+Tab`, `Ctrl+1` … `Ctrl+5` |
+| Split right / below, move between windows | `Ctrl+\`, `Ctrl+Shift+\`, `Ctrl+h/j/k/l` |
+| Go to definition / references / hover / rename | `gd` / `gr` / `K` / `F2` |
+| Code action / format | `Space ca` / `Space cf` |
+| Jump anywhere on screen | `s` (Flash) |
+| Lazygit / diff view | `Space gg` / `Space gd` |
+| Problems list | `Space xx` |
+
+`Ctrl+d` and `Ctrl+u` keep Vim's half-page scroll. Combinations like `Ctrl+Shift+…` and `Ctrl+Tab` need a terminal that reports them, such as Kitty or WezTerm.
+
+The full list, including per-language keys, is in [description.md](description.md) (Chinese).
+
+## Languages
+
+| Language | What you get |
+| --- | --- |
+| Python | ty (types) and Ruff (lint, format), virtualenv picker `Space cv` |
+| Go | gopls, go.nvim helpers |
+| C / C++ | clangd with extensions, CMake tools |
+| JavaScript / TypeScript | vtsls, auto-closing tags |
+| Rust | rust-analyzer via rustaceanvim, crates.nvim for `Cargo.toml` |
+| Lua | lua-language-server with Neovim API types (lazydev) |
+| Markdown | in-editor rendering, optional browser preview and Mermaid images |
+
+Language servers are started whenever they are found on your `PATH` or in Mason. Install them with `:Mason`, for example:
+
+```vim
+:MasonInstall ty ruff gopls clangd vtsls lua-language-server marksman
+```
+
+Tree-sitter parsers for about 30 common languages are installed in the background on first start. Use `:TSInstall <language>` for anything else.
+
+## Per-machine settings
+
+Copy `lua/config/local.lua.example` to `lua/config/local.lua`. This file is ignored by Git. Use it for a proxy, remote hosts, and feature switches:
+
+```lua
+-- Proxy for downloading plugins (affects only Neovim)
+vim.env.https_proxy = "http://127.0.0.1:7890"
+
+-- Return only the features you want to change
+return {
+  remote = false,
+  animations = false,
+}
+```
+
+| Switch | Default | Controls |
+| --- | --- | --- |
+| `completion`, `snippets` | on | Native completion and snippet picker |
+| `parsers` | on | Automatic Tree-sitter parser install |
+| `git`, `terminal`, `remote` | on | Git tools, project terminal, remote editing with distant |
+| `formatters`, `lint` | on | Conform formatters and nvim-lint; LSP formatting is used when off |
+| `animations` | on | Scroll and UI animations |
+| `markdown_preview` | off | Browser Markdown preview |
+| `entertainment` | off | Fun plugins |
+
+For an offline or emergency start without any plugins, run `NVIM_NO_PLUGINS=1 nvim`.
+
+## Daily maintenance
+
+| Task | Command |
+| --- | --- |
+| List plugins | `:Packages` |
+| Update plugins | `:lua vim.pack.update()` |
+| Roll back to the lockfile | `:lua vim.pack.update(nil, { target = 'lockfile' })` |
+| Check your machine | `:checkhealth core`, `:checkhealth vim.lsp` |
+
+Format on save is off by default. Toggle it with `Space uf` (buffer) or `Space uF` (global).
+
+## Project layout
+
+```text
+init.lua                 version check and startup
+lua/core/                options, autocmds, plugin loading (vim.pack)
+lua/config/features.lua  feature switches
+lua/config/keymaps/      key bindings, one file per topic
+lua/features/            actions behind the keys
+lua/plugins/             plugin settings
+after/lsp/               per-server LSP overrides
+nvim-pack-lock.json      pinned plugin versions
+```
+
+See the [architecture guide](docs/architecture.md) (Chinese) for how to replace a plugin, add a language or upgrade Neovim.
+
+## Development
+
+```bash
+./scripts/smoke-test.sh    # offline, no plugins
+./scripts/test-install.sh  # installer behaviour
+./scripts/integration.sh   # installs real plugins in a temporary HOME
+```
+
+## Credits
+
+Built on the work of [Neovim](https://neovim.io/) and the authors of every plugin in `nvim-pack-lock.json`. Parts of the layout and defaults were adapted from [LazyVim](https://github.com/LazyVim/LazyVim), under the [Apache 2.0 license](docs/lazyvim-baseline-LICENSE).

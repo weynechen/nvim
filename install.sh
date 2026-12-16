@@ -4,9 +4,6 @@ set -Eeuo pipefail
 repo=${NVIM_CONFIG_REPO:-https://github.com/weynechen/nvim.git}
 target=${NVIM_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/nvim}
 branch=${NVIM_CONFIG_BRANCH:-}
-if [[ -z "$branch" && -z "${NVIM_CONFIG_REPO:-}" ]]; then
-  branch=refactor/lazyvim-aligned
-fi
 
 fail() { printf 'Installation failed: %s\n' "$*" >&2; exit 1; }
 usage() {
