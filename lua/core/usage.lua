@@ -4,6 +4,7 @@ local M = {}
 local path = vim.fn.stdpath("state") .. "/plugin-usage.json"
 -- Session deltas only; merged with the file on exit so parallel sessions add up.
 local session = { plugins = {}, actions = {} }
+local started = os.time()
 
 local function plugin_of(source)
   return source and source:match("/pack/core/opt/([^/]+)/")
@@ -104,7 +105,7 @@ local function save()
     return
   end
   local data = load()
-  data.since = data.since or os.time()
+  data.since = data.since or started
   for _, kind in ipairs({ "plugins", "actions" }) do
     data[kind] = data[kind] or {}
     for key, delta in pairs(session[kind]) do
