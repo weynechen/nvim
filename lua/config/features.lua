@@ -10,6 +10,7 @@ local features = {
   formatters = true,
   lint = true,
   snippets = true,
+  parsers = true,
   markdown_preview = false,
 }
 if vim.uv.fs_stat(vim.fn.stdpath("config") .. "/lua/config/local.lua") then

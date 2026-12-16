@@ -32,6 +32,7 @@ return {
 | --- | --- | --- |
 | plugins | true | false 时整段跳过 vim.pack，保留基础编辑、内置撤销树、原生补全和终端。此模式也跳过 Mason 和 nvim-lspconfig |
 | completion、snippets | true | 关闭 completion 也会关闭片段选择器。单独关闭 snippets 仍保留 LSP 原生片段 |
+| parsers | true | 启动时在后台补装缺少的常用 Tree-sitter 解析器，列表在 `lua/plugins/editor.lua`。缺少 Tree-sitter CLI 或 C 编译器时只提示一次 |
 | git、terminal、remote | true | 分别控制对应工作流。关闭 terminal 停用项目 shell 键位，其他插件仍可使用自己的终端 |
 | animations | true | 控制 Snacks 动画和滚动 |
 | formatters、lint | true | 关闭 formatters 时改用原生 LSP 格式化。关闭 lint 停止外部 ShellCheck 诊断 |

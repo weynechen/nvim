@@ -13,11 +13,13 @@ cp -R init.lua lua after nvim-pack-lock.json "$XDG_CONFIG_HOME/nvim/"
 if [[ -f $XDG_CONFIG_HOME/nvim/lua/config/local.lua ]]; then
   mv "$XDG_CONFIG_HOME/nvim/lua/config/local.lua" "$scratch/local.lua"
 fi
+# Parser builds need network and a compiler; keep them out of the lock check.
+echo 'return { parsers = false }' >"$XDG_CONFIG_HOME/nvim/lua/config/local.lua"
 nvim --headless -i NONE '+luafile scripts/verify.lua'
 cmp nvim-pack-lock.json "$XDG_CONFIG_HOME/nvim/nvim-pack-lock.json"
 cat >"$XDG_CONFIG_HOME/nvim/lua/config/local.lua" <<'LUA'
 return {
-  git=false, remote=false,
+  git=false, remote=false, parsers=false,
   terminal=false, completion=false, animations=false, formatters=false, lint=false,
 }
 LUA

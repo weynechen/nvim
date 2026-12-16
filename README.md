@@ -47,7 +47,7 @@ Leader 是空格。按空格等候 which-key 提示，或用 `Space sk` 搜索�
 | 语法跳转 | `]f`、`[f` 跳函数，c 跳类，a 跳参数。需要对应的 Tree-sitter 解析器 |
 | 格式化 | `Space cf`，有可用外部格式化器时用 Conform，否则使用 LSP。`Space uf`、`Space uF` 控制保存格式化 |
 | 语言服务 | `:Mason` 安装工具，`:checkhealth vim.lsp` 检查连接，`:lsp restart` 重启 |
-| 语法解析 | 按需执行 `:TSInstall python rust go cpp typescript`，需要 C 编译器、curl、tar 和 Tree-sitter CLI |
+| 语法解析 | 首次启动在后台自动安装常用语言的解析器（Python、Go、C/C++、JS/TS、Rust、Lua、Shell、Markdown 等），需要 C 编译器、curl、tar 和 Tree-sitter CLI。其他语言执行 `:TSInstall <语言>`，local.lua 中 `parsers = false` 关闭自动安装 |
 | 搜索、终端、文件浏览 | `Ctrl+p`、`Space tt`、`Space e` |
 | Git | `Space gg` 需要 lazygit |
 | 远程 | `Space Dl` 需要兼容 distant.nvim v0.3 的 distant CLI |

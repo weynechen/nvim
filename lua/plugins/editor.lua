@@ -29,10 +29,44 @@ if features.lint then
 end
 
 -- Use Neovim's highlighter with bundled or separately installed parsers.
+local function highlight(buf)
+  if vim.bo[buf].buftype == "" and not vim.b[buf].bigfile then
+    pcall(vim.treesitter.start, buf)
+  end
+end
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
-    if vim.bo[ev.buf].buftype == "" and not vim.b[ev.buf].bigfile then
-      pcall(vim.treesitter.start, ev.buf)
-    end
+    highlight(ev.buf)
   end,
 })
+
+-- Install parsers for everyday languages once, in the background.
+if features.parsers then
+  local wanted = {
+    "bash", "c", "cmake", "cpp", "css", "diff", "go", "gomod", "gosum", "gowork",
+    "html", "javascript", "jsdoc", "json", "lua", "luadoc", "luap", "markdown",
+    "markdown_inline", "printf", "python", "query", "regex", "rust", "toml", "tsx",
+    "typescript", "vim", "vimdoc", "yaml",
+  }
+  local ts = require("nvim-treesitter")
+  local installed = ts.get_installed("parsers")
+  local missing = vim.tbl_filter(function(lang)
+    return not vim.tbl_contains(installed, lang)
+  end, wanted)
+  if #missing > 0 then
+    local cc = vim.iter({ "cc", "gcc", "clang" }):any(function(c)
+      return vim.fn.executable(c) == 1
+    end)
+    if vim.fn.executable("tree-sitter") == 1 and cc then
+      ts.install(missing):await(vim.schedule_wrap(function()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.api.nvim_buf_is_loaded(buf) then
+            highlight(buf)
+          end
+        end
+      end))
+    else
+      vim.notify("Tree-sitter parsers need the tree-sitter CLI and a C compiler", vim.log.levels.WARN)
+    end
+  end
+end
