@@ -24,7 +24,7 @@
 | 文件、编辑 | Ctrl+s 保存，Ctrl+q 退出，Ctrl+n 新建，Ctrl+p 文件，Ctrl+Shift+p 命令，Ctrl+Shift+f 全局搜索，Ctrl+g 符号，Ctrl+f 查找，Ctrl+z / Ctrl+Shift+z 撤销和重做，Ctrl+/ 注释，Ctrl+a 全选，Ctrl+d / Ctrl+u 保持原生半页滚动，Ctrl+Shift+l 修改匹配项 |
 | 行和窗口 | Alt+上下或 j/k 移行，Alt+Shift+上下复制行。Ctrl+反斜杠竖分屏，加 Shift 横分屏。Ctrl+h/j/k/l 切换窗口。Ctrl+h 原先被定义两次，保留最终左移行为。Ctrl+Tab、Ctrl+Shift+Tab、Ctrl+1 至 5 切换缓冲区 |
 | 补全、LSP | Ctrl+Space 触发，Ctrl+j/k 和 Tab/Shift+Tab 选择，片段跳转优先。Ctrl+b/f 滚动预览，Ctrl+e 原生取消，回车确认。gd、gD、gi、gI、gr、K、F2、空格 rn、ca、cf。LSP 缓冲区的 Ctrl+k 提示签名，Python 下空格 rp 重启 ty，Rust 下跳到父模块 |
-| 首页、搜索、终端 | 空格 h 首页，e 和竖线浏览，ff、fg、fr、sg、斜杠搜索，sr、sw、sf 替换，tt 或 Ctrl+反引号切换终端，ft、fT 分别使用项目目录和当前目录 |
+| 首页、搜索、终端 | 空格 h 首页，e 和竖线浏览，ff、fg、fr、sg、斜杠搜索，sw 搜索光标下的词或选区，sr、sf 替换，tt 或 Ctrl+反引号切换终端，ft、fT 分别使用项目目录和当前目录 |
 | Git | 空格 gg、gf、gb、gB、gd、gh、gH、gq。gd 保留 Diffview，gb 切换行归属，gf 打开文件历史 |
 | 远程 | 空格 Dc、Dl、Do、Ds、Dw、Db 分别连接、启动、打开、shell、工作目录、远程树。已移除 OpenCode 集成 |
 | 导航和会话 | s、S、操作符模式 r、R 使用 Flash。qs、ql、qS、qd 管理会话。u 撤销树，z、Z 禅模式和缩放，xx、xX、xs、cs、xl、xq 使用 Trouble |
