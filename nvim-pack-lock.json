@@ -69,10 +69,6 @@
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
     },
-    "markdown-preview.nvim": {
-      "rev": "a923f5fc5ba36a3b17e289dc35dc17f66d0548ee",
-      "src": "https://github.com/iamcco/markdown-preview.nvim"
-    },
     "mason.nvim": {
       "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
       "src": "https://github.com/mason-org/mason.nvim"
@@ -128,10 +124,6 @@
       "rev": "db15f2e0df2f5db916e511e3fffb682ef2f6354f",
       "src": "https://github.com/windwp/nvim-ts-autotag"
     },
-    "oil.nvim": {
-      "rev": "6b59a6cf623fa2245c7454ddb458df5bdb6615d3",
-      "src": "https://github.com/stevearc/oil.nvim"
-    },
     "persistence.nvim": {
       "rev": "b20b2a7887bd39c1a356980b45e03250f3dce49c",
       "src": "https://github.com/folke/persistence.nvim"
@@ -159,10 +151,6 @@
     "trouble.nvim": {
       "rev": "2013559c707ee997a205b29fb21cdde058bb9ad7",
       "src": "https://github.com/folke/trouble.nvim"
-    },
-    "venv-selector.nvim": {
-      "rev": "cc4bb3975de8835291f9bb45889e96c6b2795fc4",
-      "src": "https://github.com/linux-cultist/venv-selector.nvim"
     },
     "vscode.nvim": {
       "rev": "a2aee499c7276228956eee6313b60639ea37a741",

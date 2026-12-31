@@ -10,7 +10,6 @@ local function verify()
     "conform.nvim",
     "nvim-lint",
     "friendly-snippets",
-    "markdown-preview.nvim",
   }
   for _, p in ipairs(vim.pack.get(inactive)) do
     assert(not p.active, p.spec.name)

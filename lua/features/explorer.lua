@@ -5,7 +5,4 @@ return {
   cwd = function()
     Snacks.explorer()
   end,
-  edit = function()
-    vim.cmd("Oil")
-  end,
 }

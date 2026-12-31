@@ -11,7 +11,7 @@ local features = {
   lint = true,
   snippets = true,
   parsers = true,
-  markdown_preview = false,
+  usage = true,
 }
 if vim.uv.fs_stat(vim.fn.stdpath("config") .. "/lua/config/local.lua") then
   local overrides = require("config.local")

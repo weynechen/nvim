@@ -50,7 +50,22 @@ if features.completion then
       vim.fn.wildtrigger()
     end,
   })
+  -- Picker and input prompts filter live; an insert-mode popup only hides results.
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = { "snacks_picker_input", "snacks_input" },
+    callback = function(ev)
+      vim.bo[ev.buf].autocomplete = false
+    end,
+  })
 end
+-- Briefly flash the yanked text.
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = group,
+  callback = function()
+    vim.hl.on_yank({ timeout = 200 })
+  end,
+})
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = group,
   callback = function(ev)

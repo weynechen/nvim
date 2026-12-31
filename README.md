@@ -64,7 +64,7 @@ Already on LazyVim? Rename your four `nvim` folders (`~/.config`, `~/.local/shar
 | Search in project / find in file | `Ctrl+Shift+f` / `Ctrl+f` |
 | Toggle comment / undo / redo | `Ctrl+/` / `Ctrl+z` / `Ctrl+Shift+z` |
 | Move line / copy line | `Alt+Up/Down` / `Alt+Shift+Up/Down` |
-| File sidebar / editable directory (Oil) | `Space e` / `Ctrl+Shift+e` |
+| File sidebar | `Space e` |
 | Terminal | `` Ctrl+` `` or `Space tt` |
 | Switch buffer | `Ctrl+Tab`, `Ctrl+1` … `Ctrl+5` |
 | Split right / below, move between windows | `Ctrl+\`, `Ctrl+Shift+\`, `Ctrl+h/j/k/l` |
@@ -98,6 +98,12 @@ Language servers are started whenever they are found on your `PATH` or in Mason.
 
 Tree-sitter parsers for about 30 common languages are installed in the background on first start. Use `:TSInstall <language>` for anything else.
 
+## Finding unused plugins
+
+Every time you use a shortcut defined in this configuration or run a plugin command such as `:Mason`, the plugin it reaches is counted. Counts are kept across sessions in `~/.local/state/nvim/plugin-usage.json`. Run `:PluginUsage` to see plugins that were never used, plugins sorted by use, and the shortcuts and commands behind them.
+
+Plugins that work on their own, such as syntax highlighting, the status line, auto pairs or plugins used only by other plugins, always show zero. Decide on those yourself before removing anything.
+
 ## Per-machine settings
 
 Copy `lua/config/local.lua.example` to `lua/config/local.lua`. This file is ignored by Git. Use it for a proxy, remote hosts, and feature switches:
@@ -120,7 +126,7 @@ return {
 | `git`, `terminal`, `remote` | on | Git tools, project terminal, remote editing with distant |
 | `formatters`, `lint` | on | Conform formatters and nvim-lint; LSP formatting is used when off |
 | `animations` | on | Scroll and UI animations |
-| `markdown_preview` | off | Browser Markdown preview |
+| `usage` | on | Plugin usage counts for `:PluginUsage` |
 | `entertainment` | off | Fun plugins |
 
 For an offline or emergency start without any plugins, run `NVIM_NO_PLUGINS=1 nvim`.

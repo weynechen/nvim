@@ -1,6 +1,7 @@
 -- Track config-owned mappings, separately from Neovim and plugin defaults.
 local M = {}
 local global, buffers = {}, {}
+local usage = require("config.features").usage and require("core.usage")
 local function id(mode, lhs)
   return mode .. ":" .. vim.keycode(lhs)
 end
@@ -14,6 +15,9 @@ function M.map(mode, lhs, rhs, opts)
       )
       global[key] = (opts and opts.desc) or lhs
     end
+  end
+  if usage then
+    rhs = usage.wrap(rhs, (opts and opts.desc) or lhs)
   end
   vim.keymap.set(mode, lhs, rhs, opts)
 end
@@ -30,6 +34,9 @@ function M.buffer(scope, buf, lhs, rhs, desc)
       return
     end
     error("Duplicate buffer shortcut " .. lhs .. " (" .. old.desc .. " / " .. desc .. ")")
+  end
+  if usage then
+    rhs = usage.wrap(rhs, desc)
   end
   vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc })
   buffers[buf][k] = { scope = scope, lhs = lhs, desc = desc }
