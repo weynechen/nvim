@@ -22,7 +22,7 @@ local function verify()
   end
   check(
     "n",
-    [[<C-s> <C-q> <C-n> <C-p> <C-S-p> <C-S-f> <C-S-e> <C-f> <C-z> <C-S-z> <C-/> <C-a>
+    [[<C-s> <C-q> <C-n> <C-p> <C-S-p> <C-S-f> <C-f> <C-z> <C-S-z> <C-/> <C-a>
     <A-Up> <A-Down> <A-S-Up> <A-S-Down> <C-S-l> <C-\> <C-S-\> <C-h> <C-j> <C-k> <C-l> <C-Tab> <C-S-Tab>
     <C-1> <C-2> <C-3> <C-4> <C-5> <C-g> <Esc> J n N <C-`> | s S]]
   )
@@ -70,7 +70,7 @@ local function verify()
   assert(vim.fn.maparg("ys", "n") ~= "")
   assert(vim.fn.maparg("S", "x", false, true).desc == "Flash Treesitter")
   assert(#vim.lsp.config.jsonls.settings.json.schemas > 0)
-  for _, command in ipairs({ "Neotree", "DistantLaunch", "Oil", "DiffviewOpen" }) do
+  for _, command in ipairs({ "Neotree", "DistantLaunch", "DiffviewOpen" }) do
     if vim.fn.exists(":" .. command) ~= 2 then
       vim.api.nvim_exec_autocmds("CmdUndefined", { pattern = command })
     end

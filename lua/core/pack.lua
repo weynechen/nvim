@@ -48,9 +48,6 @@ end
 if features.snippets then
   add({ "rafamadriz/friendly-snippets" })
 end
-if features.markdown_preview then
-  add({ "iamcco/markdown-preview.nvim" })
-end
 require("plugins.ui")
 require("plugins.editor")
 require("plugins.lsp")
@@ -88,10 +85,6 @@ if vim.fn.executable("fcitx5-remote") == 1 then
   add({ "keaising/im-select.nvim" })
   require("im_select").setup({ default_command = "fcitx5-remote", default_im_select = "keyboard-us" })
 end
-if vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1 then
-  add({ "linux-cultist/venv-selector.nvim" })
-  require("venv-selector").setup({})
-end
 
 -- CmdUndefined lets Neovim retry the original Ex command with its arguments.
 local function on_command(pattern, repos, setup)
@@ -104,9 +97,6 @@ local function on_command(pattern, repos, setup)
     end,
   })
 end
-on_command("Oil", { "stevearc/oil.nvim" }, function()
-  require("oil").setup({ default_file_explorer = false, keymaps = { ["<C-h>"] = false, ["<C-l>"] = false } })
-end)
 if features.git then
   on_command("Diffview*", { "sindrets/diffview.nvim" }, function()
     require("plugins.git")

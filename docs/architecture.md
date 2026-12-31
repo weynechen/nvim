@@ -37,7 +37,7 @@ return {
 | animations | true | 控制 Snacks 动画和滚动 |
 | usage | true | 统计插件使用次数，见下文「插件使用统计」 |
 | formatters、lint | true | 关闭 formatters 时改用原生 LSP 格式化。关闭 lint 停止外部 ShellCheck 诊断 |
-| entertainment、markdown_preview | false | 分别启用娱乐插件、浏览器 Markdown 预览 |
+| entertainment | false | 启用娱乐插件 |
 
 旧版只设置 `vim.g` 或 `vim.env` 的 local.lua 仍可用。未知名称和非布尔值在启动时会报错。修改后重新启动。使用 `NVIM_NO_PLUGINS=1 nvim` 可临时进入无插件模式。
 

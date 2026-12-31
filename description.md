@@ -10,7 +10,7 @@
 | nvim-cmp、Blink、LuaSnip | 使用 autocomplete、vim.lsp.completion 和 vim.snippet，支持 LSP 返回的片段。候选排序、菜单外观和命令行补全由 Neovim 决定，用 Space is 选择 friendly-snippets 条目，由原生片段引擎展开。部分 VS Code 专用语法可能不兼容。 |
 | 多套 LSP、格式化和诊断管线 | nvim-lspconfig 只提供服务器定义，Mason 管理外部工具。通过 vim.lsp.config 和 enable 启动已有程序，使用原生诊断和代码操作。Conform 提供可选外部格式化，nvim-lint 按需使用 ShellCheck。ty 取代 Pyright，禁用重复的 CMake 和 Markdown lint。Marksman 对超过 200 个已跟踪 Markdown 文件的项目跳过索引，可用 .marksman.toml 强制开启或 .nomarksman 关闭。 |
 | Comment.nvim、ts-comments、undotree、ToggleTerm | 使用原生 gc、内置 nvim.undotree、终端缓冲区和 jobstart。每个项目复用自己的 shell。Snacks 仍为 LazyGit 提供界面。 |
-| Telescope、Spectre、多个文件树 | Snacks 负责搜索、本地浏览和选择，grug-far 提供跨文件替换。Oil 保留可编辑目录，Neo-tree 只服务 Distant。 |
+| Telescope、Spectre、多个文件树 | Snacks 负责搜索、本地浏览和选择，grug-far 提供跨文件替换。Neo-tree 只服务 Distant。 |
 | 独立 LazyGit 和 blame 插件 | Snacks 调用 lazygit，Gitsigns 提供行归属，Diffview 按命令加载。已移除 Octo。 |
 | Alpha、Gruvbox、重复通知、缩进、滚动和光标动画 | 使用基线的 Snacks、Noice、Lualine、VS Code 和 Bufferline。取消旧装饰插件；未迁移的低频功能包括 bqf 预览、彩虹括号和独立色值预览。 |
 | 娱乐插件 | 默认不加载。local.lua 设置 `vim.g.enable_fun = true` 后启用 duck、cellular-automaton、zone。首次启用会扩展本地插件锁。dd、dk、da、dc 和 fml、fmg、fz 前缀均为 Space。已移除调试功能，这些键不再冲突。 |
@@ -21,7 +21,7 @@
 
 | 范围 | 已保留的入口 |
 | --- | --- |
-| 文件、编辑 | Ctrl+s 保存，Ctrl+q 退出，Ctrl+n 新建，Ctrl+p 文件，Ctrl+Shift+p 命令，Ctrl+Shift+f 全局搜索，Ctrl+Shift+e Oil，Ctrl+g 符号，Ctrl+f 查找，Ctrl+z / Ctrl+Shift+z 撤销和重做，Ctrl+/ 注释，Ctrl+a 全选，Ctrl+d / Ctrl+u 保持原生半页滚动，Ctrl+Shift+l 修改匹配项 |
+| 文件、编辑 | Ctrl+s 保存，Ctrl+q 退出，Ctrl+n 新建，Ctrl+p 文件，Ctrl+Shift+p 命令，Ctrl+Shift+f 全局搜索，Ctrl+g 符号，Ctrl+f 查找，Ctrl+z / Ctrl+Shift+z 撤销和重做，Ctrl+/ 注释，Ctrl+a 全选，Ctrl+d / Ctrl+u 保持原生半页滚动，Ctrl+Shift+l 修改匹配项 |
 | 行和窗口 | Alt+上下或 j/k 移行，Alt+Shift+上下复制行。Ctrl+反斜杠竖分屏，加 Shift 横分屏。Ctrl+h/j/k/l 切换窗口。Ctrl+h 原先被定义两次，保留最终左移行为。Ctrl+Tab、Ctrl+Shift+Tab、Ctrl+1 至 5 切换缓冲区 |
 | 补全、LSP | Ctrl+Space 触发，Ctrl+j/k 和 Tab/Shift+Tab 选择，片段跳转优先。Ctrl+b/f 滚动预览，Ctrl+e 原生取消，回车确认。gd、gD、gi、gI、gr、K、F2、空格 rn、ca、cf。LSP 缓冲区的 Ctrl+k 提示签名，Python 下空格 rp 重启 ty，Rust 下跳到父模块 |
 | 首页、搜索、终端 | 空格 h 首页，e 和竖线浏览，ff、fg、fr、sg、斜杠搜索，sr、sw、sf 替换，tt 或 Ctrl+反引号切换终端，ft、fT 分别使用项目目录和当前目录 |

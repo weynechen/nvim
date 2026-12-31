@@ -64,7 +64,7 @@ Already on LazyVim? Rename your four `nvim` folders (`~/.config`, `~/.local/shar
 | Search in project / find in file | `Ctrl+Shift+f` / `Ctrl+f` |
 | Toggle comment / undo / redo | `Ctrl+/` / `Ctrl+z` / `Ctrl+Shift+z` |
 | Move line / copy line | `Alt+Up/Down` / `Alt+Shift+Up/Down` |
-| File sidebar / editable directory (Oil) | `Space e` / `Ctrl+Shift+e` |
+| File sidebar | `Space e` |
 | Terminal | `` Ctrl+` `` or `Space tt` |
 | Switch buffer | `Ctrl+Tab`, `Ctrl+1` … `Ctrl+5` |
 | Split right / below, move between windows | `Ctrl+\`, `Ctrl+Shift+\`, `Ctrl+h/j/k/l` |
@@ -127,7 +127,6 @@ return {
 | `formatters`, `lint` | on | Conform formatters and nvim-lint; LSP formatting is used when off |
 | `animations` | on | Scroll and UI animations |
 | `usage` | on | Plugin usage counts for `:PluginUsage` |
-| `markdown_preview` | off | Browser Markdown preview |
 | `entertainment` | off | Fun plugins |
 
 For an offline or emergency start without any plugins, run `NVIM_NO_PLUGINS=1 nvim`.

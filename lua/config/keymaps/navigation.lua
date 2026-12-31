@@ -8,7 +8,6 @@ local explorer = require("features.explorer")
 map("n", "<C-p>", picker.files, { desc = "Quick open file" })
 map("n", "<C-S-p>", picker.commands, { desc = "Command palette" })
 map("n", "<C-S-f>", picker.grep, { desc = "Search in files" })
-map("n", "<C-S-e>", explorer.edit, { desc = "File explorer" })
 -- === GO TO (Ctrl+G) ===
 map("n", "<C-g>", function()
   picker.open("lsp_symbols")
@@ -103,6 +102,3 @@ end, { desc = "Treesitter search" })
 map("c", "<C-s>", function()
   require("flash").toggle()
 end, { desc = "Toggle Flash" })
-if vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1 then
-  leader("cv", "<cmd>VenvSelect<cr>", "Select virtualenv")
-end

@@ -64,7 +64,7 @@ Leader 是 `Space`。`Space sk` 可以搜索所有快捷键。
 | 项目内搜索 / 文件内查找 | `Ctrl+Shift+f` / `Ctrl+f` |
 | 切换注释 / 撤销 / 重做 | `Ctrl+/` / `Ctrl+z` / `Ctrl+Shift+z` |
 | 移动行 / 复制行 | `Alt+上/下` / `Alt+Shift+上/下` |
-| 文件侧栏 / 可编辑目录（Oil） | `Space e` / `Ctrl+Shift+e` |
+| 文件侧栏 | `Space e` |
 | 终端 | `` Ctrl+` `` 或 `Space tt` |
 | 切换缓冲区 | `Ctrl+Tab`、`Ctrl+1` … `Ctrl+5` |
 | 向右 / 向下分屏，窗口间移动 | `Ctrl+\`、`Ctrl+Shift+\`、`Ctrl+h/j/k/l` |
@@ -127,7 +127,6 @@ return {
 | `formatters`、`lint` | 开 | Conform 格式化器和 nvim-lint；关闭后改用 LSP 格式化 |
 | `animations` | 开 | 滚动和界面动画 |
 | `usage` | 开 | 为 `:PluginUsage` 统计插件使用次数 |
-| `markdown_preview` | 关 | 浏览器 Markdown 预览 |
 | `entertainment` | 关 | 娱乐插件 |
 
 离线或应急时不加载任何插件启动：`NVIM_NO_PLUGINS=1 nvim`。
